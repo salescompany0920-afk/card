@@ -607,7 +607,7 @@
 'use strict';
 const FREQ = {daily:'매일', weekly:'매주', monthly:'매월', once:'1회'};
 const RFREQ = {daily:'매일', weekly:'매주', monthly:'매월', quarterly:'분기', yearly:'연간'};
-const has = (o,k) => o != null && Object.prototype.hasOwnProperty.call(o,k);
+const has = (o,k) => typeof k === 'string' && o != null && Object.prototype.hasOwnProperty.call(o,k);   // 배열·숫자 키로 허용 목록을 통과하지 못하게
 const TH = {
   // 집계·진단 (출발값, 저장소 근거 없음)
   window: 4,             // 진단에 쓰는 '기록 있는 주' 수
@@ -629,7 +629,7 @@ const TH = {
   expWeeks: 6, expSkip: 2, expExtend: 2, expMinOpp: 20,
   // pack
   packActionsMax: 3, packAddMax: 1, packNotesMax: 5, packItemsMax: 8, holdExpireDays: 60,
-  survivalDays: 56, survivalRate: 0.25,       // 적용 8주 뒤 '최근 기록 4주에 1회 이상' (출발값)
+  survivalDays: 56,      // 적용 8주 뒤에도 보류·보관되지 않고 최근 기록 4주에 1회 이상 하면 '살아 있음' (출발값)
   // 저장
   snapsMax: 3, archiveMax: 400, logMax: 200, weeksMax: 160,
 };
@@ -719,7 +719,7 @@ function validEvo(e){
   for(const k of ['weeks','decisions','rejectFP','dismiss','mute']) if(e[k] !== undefined && (!e[k] || typeof e[k] !== 'object' || Array.isArray(e[k]))) return false;
   for(const k of ['log','archive','packs','expDone']) if(e[k] !== undefined && !Array.isArray(e[k])) return false;
   if(e.archive && !e.archive.every(x => x && x.a && typeof x.a.text === 'string' && x.a.done && typeof x.a.done === 'object')) return false;
-  if(e.exp && !(typeof e.exp === 'object' && Array.isArray(e.exp.ids) && typeof e.exp.wk === 'string')) return false;
+  // exp·weeks·decisions 의 낱개 손상은 migrateEvo 가 그 항목만 버린다
   return true;
 }
 // 여러 번 돌려도 결과가 같다. evo 만 깨졌으면 evo 만 새로 만든다.
@@ -728,6 +728,14 @@ function migrateEvo(st, now){
   const e = st.evo = Object.assign(defaultEvo(now), st.evo || {});
   for(const k of ['weeks','decisions','rejectFP','dismiss','mute']) if(!e[k] || typeof e[k] !== 'object' || Array.isArray(e[k])) e[k] = {};
   for(const k of ['log','archive','packs','expDone']) if(!Array.isArray(e[k])) e[k] = [];
+  // 백업에서 온 내용물도 형태를 맞춘다(깨진 항목은 버린다)
+  Object.keys(e.weeks).forEach(k => { const w = e.weeks[k]; if(!/^\d{4}-W\d{2}$/.test(k) || !w || typeof w !== 'object' || !w.items || typeof w.items !== 'object' || typeof w.opp !== 'number' || typeof w.done !== 'number') delete e.weeks[k]; else { if(!w.theme || typeof w.theme !== 'object') w.theme = {}; if(!w.wish || typeof w.wish !== 'object') w.wish = {}; w.wk = k; w.rec = !!w.rec; } });
+  Object.keys(e.decisions).forEach(k => { const d = e.decisions[k]; if(!d || typeof d !== 'object' || ['apply','hold','reject'].indexOf(d.d) < 0) delete e.decisions[k]; else if(!Array.isArray(d.ids)) d.ids = []; });
+  Object.keys(e.dismiss).forEach(k => { const d = e.dismiss[k]; if(!d || typeof d !== 'object') delete e.dismiss[k]; });
+  e.log = e.log.filter(l => l && typeof l.at === 'string' && typeof l.what === 'string').map(l => (Array.isArray(l.ids) ? l : Object.assign(l, {ids: []})));
+  e.expDone = e.expDone.filter(x => x && typeof x === 'object' && typeof x.hypo === 'string');
+  e.packs = e.packs.map(p => validatePack(p).pack).filter(Boolean);
+  if(e.exp && !(typeof e.exp.at === 'string' && /^\d{4}-W\d{2}$/.test(e.exp.wk) && Array.isArray(e.exp.ids) && typeof e.exp.hypo === 'string' && typeof e.exp.weeks === 'number')) e.exp = null;
   const seen = new Set();
   eachAction(st, a => {
     if(!a.id || typeof a.id !== 'string' || seen.has(a.id)) a.id = newId(now);
@@ -739,7 +747,7 @@ function migrateEvo(st, now){
     }
   });
   const wk = Object.keys(e.weeks).sort();
-  if(wk.length > TH.weeksMax) wk.slice(0, wk.length - TH.weeksMax).forEach(k => delete e.weeks[k]);
+  if(wk.length > TH.weeksMax){ wk.slice(0, wk.length - TH.weeksMax).forEach(k => delete e.weeks[k]); const first = weekStart(wk[wk.length - TH.weeksMax]); if(first && dayKey(first) > e.since) e.since = dayKey(first); }
   return st;
 }
 
@@ -821,7 +829,7 @@ function safetyCheck(st, now){
   if(!(weekDiff(a.wk, weekKey(now)) <= 1)) return null;          // 최근 기록이 2주 안에 있을 때만
   const consecutive = weekDiff(b.wk, a.wk) === 1;
   let why = null;
-  if(consecutive && a.ladder <= TH.ladderFloor && b.ladder <= TH.ladderFloor) why = 'floor';
+  if(weekDiff(b.wk, a.wk) <= 2 && a.ladder <= TH.ladderFloor && b.ladder <= TH.ladderFloor) why = 'floor';   // 격주로 체크해도 잡는다
   if(!why && consecutive){
     const base = s.filter(x => { const k = weekDiff(x.wk, b.wk); return k >= 1 && k <= 4; });   // 두 주보다 앞선 4주
     if(base.length >= 3){ const m = mean(base.map(x => x.ladder)); if(a.ladder <= m - TH.relDrop && b.ladder <= m - TH.relDrop) why = 'drop'; }
@@ -832,7 +840,7 @@ function safetyCheck(st, now){
     if(last4.length >= 3 && prev4.length >= 3 && mean(last4.map(x=>x.ladder)) <= mean(prev4.map(x=>x.ladder)) - TH.trendDrop) why = 'trend';
   }
   if(!why) return null;
-  const text = {floor:'삶의 사다리 점수가 2주 연속 '+TH.ladderFloor+' 이하다.', drop:'삶의 사다리 점수가 2주 연속 평소보다 '+TH.relDrop+'점 이상 낮다.', trend:'최근 4주 삶의 사다리 평균이 그 전 4주보다 '+TH.trendDrop+'점 이상 내려갔다.'}[why];
+  const text = {floor:'최근 두 번의 삶의 사다리 점수가 모두 '+TH.ladderFloor+' 이하다.', drop:'삶의 사다리 점수가 2주 연속 평소보다 '+TH.relDrop+'점 이상 낮다.', trend:'최근 4주 삶의 사다리 평균이 그 전 4주보다 '+TH.trendDrop+'점 이상 내려갔다.'}[why];
   return {key:'safety:'+a.wk, kind:'safety', pri:0, why, title:'이번 달은 더하지 말고 멈춤부터',
     detail: text+' 이 점수는 선별 검사가 아니다. 새 실천을 더하지 말고 시스템 탭의 "멈추고 싶을 때" 루틴부터 한다. 직접 줄이거나 보류하는 것은 편집창에서 그대로 할 수 있다. 힘들면 정신건강 위기상담 1577-0199, 죽음·자해 생각이 들면 109.'};
 }
@@ -842,7 +850,7 @@ function diagnose(st, now, opt){
   opt = opt || {};
   const out = [], today = dayKey(now), e = st.evo || defaultEvo(now), mk = monthKey(now);
   const safety = safetyCheck(st, now);
-  if(safety) return {list:[safety], hidden:0, total:1, safety:true};
+  if(safety){ const x = e.dismiss[safety.key]; return {list: (x && x.until && x.until >= today) ? [] : [safety], hidden:0, total:1, safety:true}; }   // 닫아도 추가·실험 잠금은 유지
   const last2 = completedWeeks(now, 2);
   if(last2.every(w => e.weeks[w] && !e.weeks[w].rec))
     return {list:[{key:'restart', kind:'restart', pri:1, title:'다시 시작: 이번 주는 3개만', detail:'지난 2주는 기록이 없다. 실패가 아니라 쉰 것이다. 기록 없는 주는 실천율과 진단에 쓰지 않는다. 이번 주는 핵심 항목 3개만 체크해 본다.'}], hidden:0, total:1};
@@ -914,8 +922,8 @@ function expView(st, now){
 }
 function expStart(st, now, o){
   if(st.evo.exp) return {ok:false, msg:'실험은 한 번에 하나만 한다.'};
-  const ids = (o.ids||[]).filter(id => { const f = findAction(st, id); return f && (f.a.freq === 'daily' || f.a.freq === 'weekly'); });
-  if(!ids.length) return {ok:false, msg:'대상(매일·매주 항목)을 고른다.'};
+  const ids = (o.ids||[]).filter(id => { const f = findAction(st, id); return f && f.a.freq === 'daily'; });   // 매주 항목은 4주에 관측 4번이라 판정할 수 없다
+  if(!ids.length) return {ok:false, msg:'대상(매일 항목)을 고른다. 매주 항목은 관측이 적어 실험으로 판단할 수 없다.'};
   const hypo = String(o.hypo||'').trim().slice(0,120); if(!hypo) return {ok:false, msg:'가설을 한 줄로 적는다.'};
   st.evo.exp = {id:'x'+now.getTime().toString(36), at: stamp(now), wk: weekKey(now), ids, hypo, weeks: TH.expWeeks, extended: false, event: String(o.event||'').slice(0,120), snap: o.snap || null};
   log(st, now, 'exp', '실험 시작: '+hypo, ids);
@@ -934,8 +942,8 @@ function expEnd(st, now, decision, view){
 const PACK_TYPES = {'add-action':'실천 추가', 'replace-action':'실천 바꾸기', 'note-append':'메모 덧붙이기', 'note-replace':'메모 정정'};
 const ACTION_TYPES = ['add-action', 'replace-action'];
 const VERIFY = ['원문 확인', '부분 확인', '접근 불가'];
-const BAD = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
-const PERSONAL = /(내|나의|사용자의?|당신의?)\s*(실천율|체크율|행복\s*점수|사다리)|(실천율|체크율|행복\s*점수|사다리\s*점수)\s*(이|가|은|는|:)?\s*\d|\d+\s*주\s*(연속\s*|째\s*)?0\s*%/;
+const BAD = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;   // 제어·폭 없는·방향 전환 문자
+const PERSONAL = /(내|나의|사용자의?|당신의?)\s*(실천율|실행률|체크율|이행률|행복\s*점수|사다리)|(실천율|실행률|체크율|이행률|행복\s*점수|사다리\s*점수)\s*(이|가|은|는|:)?\s*(약|대략|겨우|고작)?\s*\d|\d+\s*주\s*(연속\s*|째\s*)?0\s*%/;
 function isHttps(u){ if(typeof u !== 'string' || u.length > 300) return false; try{ return new URL(u).protocol === 'https:'; }catch(e){ return false; } }
 function vs(v, max, name, errs, req){
   if(v === undefined || v === null || v === ''){ if(req) errs.push(name+' 없음'); return ''; }
@@ -1007,7 +1015,7 @@ function validatePack(p, opt){
   return {ok: !errs.length, errors: errs, pack: errs.length ? null : out};
 }
 function hashItem(q){ const s = JSON.stringify(q); let h = 5381; for(let k=0; k<s.length; k++) h = ((h*33) ^ s.charCodeAt(k)) >>> 0; return h.toString(36); }
-function normText(x){ return String(x||'').replace(/\s+/g,'').toLowerCase(); }
+function normText(x){ return String(x||'').replace(/[\s\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'').toLowerCase(); }
 function fingerprint(q){ return q.type+'|'+q.target.t+'|'+q.target.i+'|'+normText((q.action && q.action.text) || q.text || (q.find && (q.find.text || q.find))); }
 // 받은함: 결정 없음·보류 만료·내용 바뀜이면 다시 묻는다. 같은 지문을 거절한 적이 있으면 숨긴다.
 function itemStatus(st, pack, q, now){
@@ -1057,7 +1065,7 @@ function applyItem(st, pack, q, now, o){
     c.note = (c.note ? c.note.replace(/\s+$/,'') + '\n' : '') + line;
   } else if(q.type === 'note-replace'){
     if(!c.note || c.note.indexOf(q.find) < 0) return {ok:false, need:'manual', msg:'메모에서 고칠 문장을 찾지 못했다(직접 고친 것으로 보인다). 편집창에서 직접 고친다.', t, i};
-    c.note = c.note.replace(q.find, q.text);
+    c.note = c.note.replace(q.find, () => q.text);   // 바꿀 문장의 $& 같은 패턴을 그대로 쓴다
   }
   log(st, now, 'pack', PACK_TYPES[q.type]+' · '+(th.title||'')+' › '+(c.title||'')+' · '+tag, made);
   return {ok:true, made};
@@ -1074,7 +1082,7 @@ function quality(st, now){
       if(id && daysBetween(parseDay(d.at) || now, now) >= TH.survivalDays){
         due++; const f = findAction(st, id);
         if(f && !paused(f.a, today)){
-          if(f.a.freq === 'daily' || f.a.freq === 'weekly'){ const h = hist(f.a, rec), o = sum(h,0), dd = sum(h,1); if(o && dd/o >= TH.survivalRate) alive++; }
+          if(f.a.freq === 'daily' || f.a.freq === 'weekly'){ if(sum(hist(f.a, rec),1) >= 1) alive++; }
           else alive++;
         }
       }
@@ -1440,6 +1448,7 @@ KNOWLEDGE.practices = [
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
   function load(){
+    recoveryRaw = null;
     let raw = null;
     try{ raw = localStorage.getItem(KEY); }catch(e){}
     if(raw){
@@ -1467,7 +1476,7 @@ KNOWLEDGE.practices = [
     if(sy===undefined) return true;
     if(!sy || typeof sy!=='object') return false;
     if(sy.principles!==undefined && !(Array.isArray(sy.principles) && sy.principles.every(x=>typeof x==='string'))) return false;
-    if(sy.rituals!==undefined && !(Array.isArray(sy.rituals) && sy.rituals.every(r=>r && typeof r.text==='string' && Object.prototype.hasOwnProperty.call(RFREQ, r.freq) && r.done && typeof r.done==='object'))) return false;
+    if(sy.rituals!==undefined && !(Array.isArray(sy.rituals) && sy.rituals.every(r=>r && typeof r.text==='string' && typeof r.freq === 'string' && Object.prototype.hasOwnProperty.call(RFREQ, r.freq) && r.done && typeof r.done==='object'))) return false;
     if(sy.checkins!==undefined && !(Array.isArray(sy.checkins) && sy.checkins.every(c=>c && typeof c.week==='string' && Array.isArray(c.s)))) return false;
     return true;
   }
@@ -1477,7 +1486,7 @@ KNOWLEDGE.practices = [
       (d.reviews===undefined || Array.isArray(d.reviews)) &&
       d.themes.every(t => t && typeof t.title==='string' && Array.isArray(t.cells) && t.cells.length===8 &&
         t.cells.every(c => c && typeof c.title==='string' && Array.isArray(c.actions) &&
-          c.actions.every(a => a && typeof a.text==='string' && Object.prototype.hasOwnProperty.call(FREQ, a.freq) && a.done && typeof a.done==='object')));
+          c.actions.every(a => a && typeof a.text==='string' && typeof a.freq === 'string' && Object.prototype.hasOwnProperty.call(FREQ, a.freq) && a.done && typeof a.done==='object')));
   }
   let saveTimer=null;
   // 'ok' | 'stale'(다른 탭이 먼저 저장해서 다시 불러옴) | 'fail'
@@ -1491,7 +1500,7 @@ KNOWLEDGE.practices = [
     }catch(e){ setSaved('저장 실패: 브라우저 저장 공간을 확인'); toast('저장하지 못했다. 저장 공간을 확인하고 JSON 백업을 받아 둔다.'); return 'fail'; }
   }
   function reloadFromStorage(msg){
-    if(panel.classList.contains('open')){ panel.classList.remove('open'); scrim.classList.remove('on'); panel.inert = true; ui.sel = null; }
+    if(panel.classList.contains('open')){ ui.sel = null; panel.classList.remove('open'); scrim.classList.remove('on'); panel.inert = true; panel.setAttribute('inert',''); }
     state = load(); rev = readRev();
     if(recoveryRaw === null && M.freezeWeeks(state, clock())) save();
     render(); if(msg) toast(msg);
@@ -1499,6 +1508,7 @@ KNOWLEDGE.practices = [
   // ---------- 구조 스냅샷과 단일 변경 경로 ----------
   function readSnaps(){ try{ const a = JSON.parse(localStorage.getItem(SNAPKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.s && Array.isArray(x.s.themes)) : []; }catch(e){ return []; } }
   function writeSnap(why){
+    if(recoveryRaw !== null) return false;
     const snaps = readSnaps(); snaps.push(M.snapshot(state, why, clock()));
     while(snaps.length > M.TH.snapsMax) snaps.shift();
     try{ localStorage.setItem(SNAPKEY, JSON.stringify(snaps)); return true; }
@@ -1532,7 +1542,7 @@ KNOWLEDGE.practices = [
   }
   function copyText(text, msg){
     const done = () => { ui.copy = null; toast(msg); };
-    const fail = () => { ui.copy = text; toast('복사하지 못했다. 아래 칸에서 직접 복사한다.'); renderGrow(); };
+    const fail = () => { ui.copy = text; ui.copyFocused = false; toast('복사하지 못했다. 아래 칸에서 직접 복사한다.'); renderGrow(); };
     try{ navigator.clipboard.writeText(text).then(done, fail); }catch(e){ fail(); }
   }
   function setSaved(t){ document.getElementById('saved-label').textContent = t; }
@@ -1990,8 +2000,9 @@ KNOWLEDGE.practices = [
   function gbtn(text, fn, cls){ return el('button',{type:'button', class:'btn sm '+(cls||'ghost'), text, onclick:fn}); }
   function renderGrow(){
     if(!document.getElementById('g-sum')) return;
-    const now = clock(), dg = M.diagnose(state, now);
-    renderGrowSummary(now); renderDiag(now, dg); renderInbox(now, dg); renderTrend(now); renderExp(now, dg); renderAsk(now); renderHistory(now);
+    const now = clock(); let dg;
+    try{ dg = M.diagnose(state, now); }catch(e){ dg = {list:[], hidden:0, total:0}; }
+    [[renderGrowSummary,[now]],[renderDiag,[now,dg]],[renderInbox,[now,dg]],[renderTrend,[now]],[renderExp,[now,dg]],[renderAsk,[now]],[renderHistory,[now]]].forEach(([fn,a]) => { try{ fn.apply(null, a); }catch(e){ console.warn('성장 탭 구역 렌더 실패', e); } });   // 한 구역이 깨져도 나머지는 보인다
     const tab = document.querySelector('.tab[data-view=grow]'); if(tab) tab.classList.toggle('alert', !!dg.safety);
   }
   function renderGrowSummary(now){
@@ -2028,7 +2039,8 @@ KNOWLEDGE.practices = [
     const done = () => { delete ui.gsel[d.key]; };
     if(d.kind === 'safety'){
       row.appendChild(gbtn('멈춤 루틴 보기', () => { ui.view = 'system'; render(); const rc = document.getElementById('routine-card'); if(rc) rc.scrollIntoView({block:'start'}); }, 'primary'));
-      row.appendChild(gbtn('이번 주는 닫기', () => commit('안전 카드 닫기', s => { M.dismiss(s, d.key, clock(), 7); }, {snap:false})));
+      row.appendChild(gbtn('이번 주는 카드 닫기', () => commit('안전 카드 닫기', s => { M.dismiss(s, d.key, clock(), 7); }, {snap:false})));
+      wrap.appendChild(el('p',{class:'hint', text:'카드를 닫아도 한 주 동안 새 실천 추가와 실험은 잠겨 있다.'}));
       wrap.appendChild(row); return wrap;
     }
     if(d.kind === 'restart') row.appendChild(gbtn('오늘 실천으로', () => { ui.view = 'today'; render(); }, 'primary'));
@@ -2217,8 +2229,8 @@ KNOWLEDGE.practices = [
       const v = M.validatePack(d);
       if(!v.ok){ ui.packs.lastError = v.errors.slice(0,3).join(' / '); renderGrow(); return; }
       ui.packs.lastError = null;
-      commit('개선안 파일 가져오기', s => { s.evo.packs = (s.evo.packs || []).filter(x => x.id !== v.pack.id); s.evo.packs.push(v.pack); while(s.evo.packs.length > 10) s.evo.packs.shift(); M.log(s, clock(), 'import', '개선안 파일 '+v.pack.id+(v.pack.personal ? ' (개인)' : ''), []); }, {snap:false});
-      toast('개선안 '+v.pack.items.length+'건을 받은함에 넣었다.');
+      const res = commit('개선안 파일 가져오기', s => { s.evo.packs = (s.evo.packs || []).filter(x => x.id !== v.pack.id); s.evo.packs.push(v.pack); while(s.evo.packs.length > 10) s.evo.packs.shift(); M.log(s, clock(), 'import', '개선안 파일 '+v.pack.id+(v.pack.personal ? ' (개인)' : ''), []); }, {snap:false});
+      if(res && res.ok !== false) toast('개선안 '+v.pack.items.length+'건을 받은함에 넣었다.');
     };
     r.readAsText(f);
   }
@@ -2285,11 +2297,11 @@ KNOWLEDGE.practices = [
     box.appendChild(el('h2',{},['실험', el('span',{text:'한 번에 하나'})]));
     const v = M.expView(state, now);
     if(!v){
-      box.appendChild(el('p',{class:'help-line', text:'바꾸고 싶은 행동 하나를 고르고, 신호를 붙이거나 작게 고친 뒤 '+M.TH.expWeeks+'주 지켜본다. 기준은 시작 전 기록 있는 '+M.TH.window+'주다. 결과는 참고용이고 인과가 아니다.'}));
+      box.appendChild(el('p',{class:'help-line', text:'바꾸고 싶은 매일 항목 하나를 고르고, 신호를 붙이거나 작게 고친 뒤 '+M.TH.expWeeks+'주 지켜본다. 기준은 시작 전 기록 있는 '+M.TH.window+'주다. 결과는 참고용이고 인과가 아니다.'}));
       if(dg.safety){ box.appendChild(el('p',{class:'lock', text:'안전 신호가 켜져 있어 새 실험은 잠겼다.'})); }
       else {
-        const sel = el('select',{id:'exp-target', 'aria-label':'실험 대상 항목'}); sel.appendChild(el('option',{value:'', text:'대상 항목 고르기(매일·매주)'}));
-        M.eachAction(state, (a,t) => { if((a.freq === 'daily' || a.freq === 'weekly') && !M.paused(a, dayKey(now))) sel.appendChild(el('option',{value:a.id, text:a.text+' · '+state.themes[t].title})); });
+        const sel = el('select',{id:'exp-target', 'aria-label':'실험 대상 항목'}); sel.appendChild(el('option',{value:'', text:'대상 항목 고르기(매일 항목)'}));
+        M.eachAction(state, (a,t) => { if(a.freq === 'daily' && !M.paused(a, dayKey(now))) sel.appendChild(el('option',{value:a.id, text:a.text+' · '+state.themes[t].title})); });
         const hypo = el('input',{type:'text', id:'exp-hypo', maxlength:'120', placeholder:'가설: 예) 저녁 먹고 바로 하면 주 4번 이상 한다', 'aria-label':'가설'});
         const ev = el('input',{type:'text', id:'exp-event', maxlength:'120', placeholder:'이 기간의 큰 일정(선택): 명절·출장·성수기', 'aria-label':'큰 일정'});
         box.appendChild(el('div',{class:'formcol'},[sel, hypo, ev]));
@@ -2337,7 +2349,7 @@ KNOWLEDGE.practices = [
       gbtn('요청 파일 받기', () => download('mandalart-request-'+dayKey(clock()).replace(/-/g,'')+'.json', JSON.stringify(M.buildRequest(state, clock(), opts), null, 2)), 'primary'),
       gbtn('Claude에게 보낼 문장 복사', () => copyText(ASK_PROMPT, '문장을 복사했다. 요청 파일과 함께 Claude 에게 보낸다.')),
     ]));
-    if(ui.copy){ const ta = el('textarea',{class:'copybox', readonly:'', 'aria-label':'복사할 내용'}); ta.value = ui.copy; box.appendChild(ta); setTimeout(() => { ta.focus(); ta.select(); }, 0); }
+    if(ui.copy){ const ta = el('textarea',{class:'copybox', readonly:'', 'aria-label':'복사할 내용'}); ta.value = ui.copy; box.appendChild(ta); if(!ui.copyFocused){ ui.copyFocused = true; setTimeout(() => { ta.focus(); ta.select(); }, 0); } }
   }
   // ---- 변경 이력·되돌리기
   function renderHistory(now){
@@ -2372,7 +2384,8 @@ KNOWLEDGE.practices = [
         if(d && d.kind === 'mandalart-pack'){ alert('개선안 파일이다. 성장 탭의 "개선안 파일 가져오기"로 연다.'); return; }
         if(d && d.kind === 'mandalart-request'){ alert('개선 요청 파일이다. Claude 에게 보내는 파일이라 여기로 가져오지 않는다.'); return; }
         if(!valid(d)){ alert('가져오기 실패: 이 페이지에서 내보낸 JSON 백업만 읽을 수 있다.'); return; }
-        if(!confirm('현재 데이터를 가져온 파일로 바꿀까? 지금 구조는 되돌리기 지점으로 남지만, 체크 기록은 가져온 파일 것으로 바뀐다.')) return;
+        if(!confirm('현재 데이터를 가져온 파일로 바꿀까? 가져온 뒤에는 지금 데이터로 되돌릴 수 없으니, 필요하면 먼저 JSON 백업을 받아 둔다.')) return;
+        if(recoveryRaw !== null){ backupRaw(recoveryRaw); recoveryRaw = null; rev = readRev(); }   // 복구 모드: 읽지 못한 원본은 보관하고 가져온 백업으로 시작
         commit('백업 가져오기', dr => { const fresh = migrate(d); Object.keys(dr).forEach(k => delete dr[k]); Object.assign(dr, fresh); });
       }finally{ e.target.value=''; }
     };
@@ -2405,7 +2418,7 @@ KNOWLEDGE.practices = [
   undo3.classList.toggle('hidden', !hasPre3());
   undo3.onclick = () => {
     if(!confirm('v3 적용 직전 상태로 되돌릴까? 그 뒤에 한 체크와 수정은 사라진다.')) return;
-    try{ const d=JSON.parse(localStorage.getItem(KEY+'.pre3')); if(!valid(d)) throw 0; closePanel(); state=migrate(d); localStorage.removeItem(KEY+'.pre3'); save(); undo3.classList.add('hidden'); render(); }catch(e){ alert('되돌릴 백업을 읽지 못했다.'); }
+    if(recoveryRaw !== null){ alert('복구 모드에서는 되돌리지 않는다.'); return; } try{ const d=JSON.parse(localStorage.getItem(KEY+'.pre3')); if(!valid(d)) throw 0; closePanel(); const prev=state; state=migrate(d); if(save()==='ok'){ localStorage.removeItem(KEY+'.pre3'); undo3.classList.add('hidden'); } else { state=prev; } render(); }catch(e){ alert('되돌릴 백업을 읽지 못했다.'); }
   };
   document.getElementById('v3-skip').onclick = () => { ui.v3skip=true; renderGoal(); };
   document.getElementById('rec-dl').onclick = () => download('mandalart-원본-'+dayKey(clock()).replace(/-/g,'')+'.json', recoveryRaw || '');

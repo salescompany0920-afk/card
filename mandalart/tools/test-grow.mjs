@@ -134,6 +134,8 @@ export default function ({ check, newPage, stored, templateState, tmpFile, overf
       check('[safety] 메모 정정은 가능', !(await page.locator('#g-inbox .pitem', { hasText: '메모 덧붙임' }).locator('button', { hasText: '적용' }).isDisabled()));
       check('[safety] 새 실험 잠김', (await page.textContent('#g-exp')).includes('잠겼다'));
       check('[safety] 탭에 표시', await page.evaluate(() => document.querySelector('.tab[data-view=grow]').classList.contains('alert')));
+      await page.locator('#g-diag button', { hasText: '카드 닫기' }).click(); await page.waitForTimeout(200);
+      check('[safety] 카드를 닫으면 숨지만 추가는 계속 잠김', await page.locator('#g-diag .diag').count() === 0 && await page.locator('#g-inbox .pitem', { hasText: '+ 검진' }).locator('button', { hasText: '적용' }).isDisabled());
       check('[safety] 오류 없음', errors.length === 0, errors);
       await ctx.close();
     },
@@ -148,6 +150,15 @@ export default function ({ check, newPage, stored, templateState, tmpFile, overf
       check('[recovery] 새로 시작 + 원본 보관', ok && bak && !(await page.isVisible('#recovery')));
       check('[recovery] 오류 없음', errors.length === 0, errors);
       await ctx.close();
+      // 복구 모드에서 JSON 백업 가져오기: 안내대로 하면 실제로 들어온다
+      const r2 = await newPage(browser, { raw: '{"version":2, 깨진 JSON' });
+      const good = await templateState(browser); good.goal = '백업에서 온 목표';
+      await r2.page.setInputFiles('#file-import', tmpFile('rec-good.json', good)); await r2.page.waitForTimeout(250);
+      const st2 = await stored(r2.page);
+      const bak2 = await r2.page.evaluate(k => Object.keys(localStorage).some(x => x.startsWith(k + '.bak-')), KEY);
+      check('[recovery] 복구 모드에서 백업 가져오기 동작', st2 && st2.goal === '백업에서 온 목표' && bak2 && !(await r2.page.isVisible('#recovery')), st2 && st2.goal);
+      check('[recovery] 가져오기 오류 없음', r2.errors.length === 0, r2.errors);
+      await r2.ctx.close();
     },
     twoTabs: async browser => {
       const { ctx, page: a, errors } = await newPage(browser);

@@ -1,5 +1,7 @@
 # 만다라트 개인 기록은 공개 저장소에 올리지 않는다 (mandalart/tools/check-repo.mjs 가 검사)
 mandalart-*.json
 *.request.json
+*request*.json
+*-personal.json
 mandalart/private/
 .DS_Store

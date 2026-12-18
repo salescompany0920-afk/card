@@ -13,6 +13,7 @@ const tool = (name, root, args) => spawnSync(process.execPath, [path.join(here, 
 
 check('개인 기록 파일 이름은 무시된다', spawnSync('git', ['check-ignore', '-q', 'mandalart-20261218.json'], { cwd: REAL }).status === 0);
 check('요청 파일 이름도 무시된다', spawnSync('git', ['check-ignore', '-q', 'x.request.json'], { cwd: REAL }).status === 0);
+check('개인 pack·요청 변형 이름도 무시된다', ['a-personal.json', 'my-request.json', 'mandalart/private/x.md'].every(f => spawnSync('git', ['check-ignore', '-q', f], { cwd: REAL }).status === 0));
 
 function fixture() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mdl-repo-'));
@@ -50,6 +51,26 @@ function fixture() {
   fs.writeFileSync(path.join(d, 'mandalart/packs/p-old.json'), '{"a":2}\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'edit');
   const p = tool('check-repo.mjs', d, ['--base', 'base2']);
   check('병합된 pack 을 고치면 실패', p.status === 1 && p.stdout.includes('병합된 pack'), p.stdout);
+  // 병합된 pack 을 그대로 archive 로 옮기는 것은 허용
+  git(d, 'checkout', '-q', 'base2', '--', 'mandalart/packs/p-old.json');
+  fs.mkdirSync(path.join(d, 'mandalart/packs/archive'), { recursive: true });
+  git(d, 'mv', 'mandalart/packs/p-old.json', 'mandalart/packs/archive/p-old.json'); git(d, 'commit', '-qm', 'archive');
+  const pa = tool('check-repo.mjs', d, ['--base', 'base2']);
+  check('병합된 pack 을 그대로 archive 로 옮기면 통과', pa.status === 0, pa.stdout);
+  // 추적 안 된 개인 파일도 잡는다(git add -A 한 번이면 올라가므로)
+  fs.writeFileSync(path.join(d, 'mandalart/notes.json'), JSON.stringify({ version: 2, themes: [{ cells: [{ actions: [{ text: 'x', done: { '2026-12-01': true } }] }] }], reviews: [] }));
+  const u = tool('check-repo.mjs', d, ['--base', 'base2']);
+  check('추적 안 된 백업 파일(체크 기록만 있어도)도 실패', u.status === 1 && u.stdout.includes('추적 안 됨'), u.stdout);
+  fs.unlinkSync(path.join(d, 'mandalart/notes.json'));
+  // 보호 구역: SKILL.md 표시 구간을 고치면 실패, 사람 승인 변수로만 통과
+  const skp = path.join(d, '.claude/skills/mandalart-improve/SKILL.md');
+  const sk0 = fs.readFileSync(skp, 'utf8');
+  fs.writeFileSync(skp, sk0.replace('PROTECTED:END', '추가 문장 PROTECTED:END'));
+  const pz = tool('check-repo.mjs', d, ['--base', 'base2']);
+  check('보호 구역을 고치면 실패', pz.status === 1 && pz.stdout.includes('보호 구역'), pz.stdout);
+  const pz2 = spawnSync(process.execPath, [path.join(here, 'check-repo.mjs'), '--base', 'base2'], { env: Object.assign({}, process.env, { MDL_ROOT: d, MDL_PROTECTED_OK: '1' }), encoding: 'utf8' });
+  check('사람 승인 변수가 있으면 경고로 통과', pz2.status === 0 && pz2.stdout.includes('WARN'), pz2.stdout);
+  fs.writeFileSync(skp, sk0);
   // 사전 점검: 더러운 트리, 기준 브랜치에 mandalart/ 없음
   fs.writeFileSync(path.join(d, 'dirty.txt'), 'x');
   const f1 = tool('preflight.mjs', d, ['--base', 'main']);

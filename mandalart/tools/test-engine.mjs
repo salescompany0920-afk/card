@@ -318,11 +318,63 @@ bad('개인 pack 은 저장소에 못 둠', p => { p.personal = true; }, { repo:
   check('차이 없으면 판단 유보', M.expView(st, D('2026-12-14')).tone === 'hold');
 }
 {
-  const a = act('e', '스트레칭', 'weekly', '2026-09-01');
+  const a = act('e', '스트레칭', 'daily', '2026-09-01');
   const st = mkState([{ a }], { since: '2026-11-02' });
-  M.expStart(st, D('2026-11-02'), { ids: ['e'], hypo: '가설' });
+  check('기준선 없어도 실험은 시작', M.expStart(st, D('2026-11-02'), { ids: ['e'], hypo: '가설' }).ok);
   freezeAll(st, D('2026-12-14'));
   check('기준선 없으면 데이터 부족', M.expView(st, D('2026-12-14')).tone === 'none');
+  const w = act('w', '주간 정리', 'weekly', '2026-09-01');
+  const st2 = mkState([{ a: w }], { since: '2026-10-05' });
+  check('매주 항목은 실험 대상이 아님', !M.expStart(st2, D('2026-11-02'), { ids: ['w'], hypo: '가설' }).ok);
+}
+
+// 9b. 검수 지적 회귀: 격주 안전, 안전 카드 닫기, 깨진 evo 내용물, 허용 목록, $ 패턴, 숨은 문자, 160주 상한
+{
+  const st = mkState([], { since: '2026-09-01' });
+  st.system.checkins.push({ week: '2026-W48', s: [4, 7, 7, 7, 7] }, { week: '2026-W50', s: [3, 7, 7, 7, 7] });
+  const s = M.safetyCheck(st, D('2026-12-13'));
+  check('격주 체크도 사다리 4 이하 두 번이면 안전', s && s.why === 'floor', s);
+  const st3 = mkState([], { since: '2026-09-01' });
+  st3.system.checkins.push({ week: '2026-W46', s: [4, 7, 7, 7, 7] }, { week: '2026-W50', s: [3, 7, 7, 7, 7] });
+  check('4주 떨어진 두 기록은 저점 연속으로 보지 않음', !(M.safetyCheck(st3, D('2026-12-13')) || {}).why || M.safetyCheck(st3, D('2026-12-13')).why !== 'floor');
+}
+{
+  const st = ckState([4, 4], '2026-12-13');
+  const dg = M.diagnose(st, D('2026-12-13'));
+  M.dismiss(st, dg.list[0].key, D('2026-12-13'), 7);
+  const dg2 = M.diagnose(st, D('2026-12-14'));
+  check('안전 카드는 닫으면 숨지만 잠금은 유지', dg2.safety === true && dg2.list.length === 0);
+}
+{
+  const st = mkState([{ a: act('a', '걷기', 'daily', '2026-11-01') }], { since: '2026-11-01' });
+  st.evo.weeks = { '2026-W48': null, 'x': { opp: 1 }, '2026-W49': { opp: 3, done: 1, items: {} }, '2026-W50': { opp: 'a', done: 1, items: {} } };
+  st.evo.decisions = { a: null, b: { d: 'apply' }, c: { d: 'evil' } };
+  st.evo.log = [null, { at: '2026-12-01', what: 'x' }, 5];
+  st.evo.packs = [{ kind: 'x' }, goodPack()];
+  st.evo.exp = { at: 1 };
+  const m = M.migrateEvo(st, D('2026-12-18'));
+  check('깨진 주 기록은 버리고 정상만 남김', JSON.stringify(Object.keys(m.evo.weeks)) === JSON.stringify(['2026-W49']));
+  check('깨진 결정·기록·개선안·실험 정리', Object.keys(m.evo.decisions).join() === 'b' && m.evo.log.length === 1 && Array.isArray(m.evo.log[0].ids) && m.evo.packs.length === 1 && m.evo.exp === null);
+  check('정리된 상태로 진단이 돌아감', Array.isArray(M.diagnose(m, D('2026-12-18')).list));
+}
+bad('배열 freq', p => { p.items[0].action.freq = ['once']; });
+bad('배열 type', p => { p.items[0].type = ['add-action']; });
+bad('폭 없는 공백', p => { p.items[1].text = '정상\u200b문구'; });
+bad('줄 구분 문자', p => { p.items[1].why = '근거\u2028문장'; });
+bad('개인 수치 문구(약)', p => { p.items[1].why = '실행률 약 18%라서'; }, { repo: true });
+{
+  const st = mkState([], { since: '2026-12-01' }); st.themes[0].cells[0].title = '수면'; st.themes[0].cells[0].note = '취침 전 화면 끄기';
+  const p = { kind: 'mandalart-pack', schema: 1, id: 'p-dollar', title: 't', date: '2026-12-18', items: [{ id: 'n1', type: 'note-replace', target: { t: 0, i: 0, expect: '수면' }, find: '화면 끄기', text: '화면 $& 끄기 $1', why: 'w', ev: 'm', verify: '원문 확인', src: ['https://e.org'] }] };
+  const v = M.validatePack(p).pack;
+  const r = M.applyItem(st, v, v.items[0], D('2026-12-18'));
+  check('메모 정정은 $ 패턴을 글자 그대로', r.ok && st.themes[0].cells[0].note === '취침 전 화면 $& 끄기 $1', st.themes[0].cells[0].note);
+}
+{
+  const st = mkState([], { since: '2023-01-02' });
+  M.freezeWeeks(st, D('2026-12-14')); M.migrateEvo(st, D('2026-12-14'));
+  const n1 = Object.keys(st.evo.weeks).length, since = st.evo.since;
+  M.freezeWeeks(st, D('2026-12-14')); M.migrateEvo(st, D('2026-12-14'));
+  check('160주 상한으로 자른 뒤 다시 얼리지 않음', n1 <= M.TH.weeksMax && Object.keys(st.evo.weeks).length === n1 && st.evo.since > '2023-01-02' && st.evo.since === since, [n1, since]);
 }
 
 // 10. 요청 파일·결정 코드·품질
@@ -349,8 +401,9 @@ bad('개인 pack 은 저장소에 못 둠', p => { p.personal = true; }, { repo:
   const lockPath = path.join(here, 'practices.lock.json');
   const pm = /KNOWLEDGE\.practices\s*=\s*\[([\s\S]*?)\n\];/.exec(html);
   const themes = pm ? pm[1].split(/\n  \[/).slice(1).map(b => [...b.matchAll(/\{text:'((?:[^'\\]|\\.)*)'/g)].map(x => x[1])) : [];
-  if (!fs.existsSync(lockPath)) fs.writeFileSync(lockPath, JSON.stringify(themes, null, 1) + '\n');
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+  if (!fs.existsSync(lockPath) && process.argv.includes('--init-lock')) fs.writeFileSync(lockPath, JSON.stringify(themes, null, 1) + '\n');
+  check('근거 제안 고정 파일(practices.lock.json)이 있다 — 지우면 고정이 풀리므로 실패로 본다', fs.existsSync(lockPath));
+  const lock = fs.existsSync(lockPath) ? JSON.parse(fs.readFileSync(lockPath, 'utf8')) : [];
   const prefixOk = lock.length === themes.length && lock.every((arr, t) => arr.every((txt, k) => themes[t][k] === txt));
   check('근거 제안은 끝에만 추가(기존 순서·문구 고정)', prefixOk, { lockCounts: lock.map(a => a.length), now: themes.map(a => a.length) });
 }

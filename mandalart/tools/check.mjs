@@ -5,7 +5,10 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const run = (name, file, args) => { const r = spawnSync(process.execPath, [path.join(here, file), ...(args || [])], { encoding: 'utf8' }); const out = (r.stdout || '') + (r.stderr || ''); const last = out.trim().split('\n').slice(-1)[0]; console.log((r.status === 0 ? 'PASS ' : 'FAIL ') + name + ' — ' + last); if (r.status !== 0) console.log(out.split('\n').filter(l => /FAIL|Error/.test(l)).slice(0, 15).join('\n')); return r.status === 0; };
+const run = (name, file, args) => {
+  const r = spawnSync(process.execPath, [path.join(here, file), ...(args || [])], { encoding: 'utf8' }); const out = (r.stdout || '') + (r.stderr || ''); const last = out.trim().split('\n').slice(-1)[0];
+  const m = /(\d+)\/(\d+) 통과/.exec(last); if (r.status === 0 && m && Number(m[2]) === 0) { console.log('FAIL ' + name + ' — 테스트가 0건 실행됐다(통과로 치지 않는다)'); return false; }
+  console.log((r.status === 0 ? 'PASS ' : 'FAIL ') + name + ' — ' + last); if (r.status !== 0) console.log(out.split('\n').filter(l => /FAIL|Error/.test(l)).slice(0, 15).join('\n')); return r.status === 0; };
 let ok = run('엔진 단위', 'test-engine.mjs') & run('pack', 'validate-pack.mjs') & run('저장소', 'check-repo.mjs') & run('검사 도구', 'test-tools.mjs');
 let browser = null;
 if (!process.argv.includes('--no-browser')) {

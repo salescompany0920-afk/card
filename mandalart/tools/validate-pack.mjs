@@ -47,7 +47,11 @@ else {
   if (new Set(listed).size !== listed.length) errs.push('index.json 에 중복');
   const ids = new Set();
   onDisk.forEach(f => { const p = checkPack(path.join(PACKS, f), true); if (p) { if (ids.has(p.id)) errs.push('pack id 중복: ' + p.id); ids.add(p.id); } });
-  if (listed.length > 6) errs.push('index.json 에는 최근 6개까지만 둔다(페이지가 6개까지만 읽는다)');
+  // 오래된 pack 은 packs/archive/ 로 옮긴다: 페이지는 읽지 않지만 같은 규칙으로 검사하고 id 는 겹치면 안 된다
+  const ARCH = path.join(PACKS, 'archive');
+  if (fs.existsSync(ARCH)) fs.readdirSync(ARCH).filter(f => f.endsWith('.json')).forEach(f => { const p = checkPack(path.join(ARCH, f), true); if (p) { if (ids.has(p.id)) errs.push('pack id 중복(archive 포함): ' + p.id); ids.add(p.id); } });
+  listed.forEach(f => { if (typeof f !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,60}\.json$/.test(f)) errs.push('index.json 항목은 packs/ 바로 아래 파일 이름만: ' + f); });
+  if (listed.length > 6) errs.push('index.json 에는 최근 6개까지만 둔다(페이지가 6개까지만 읽는다). 오래된 것은 packs/archive/ 로 옮긴다');
 }
 errs.forEach(e => console.log('FAIL', e));
 console.log(errs.length ? `pack 검사 실패 ${errs.length}건` : 'pack 검사 통과');
