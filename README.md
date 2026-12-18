@@ -23,8 +23,11 @@ docs/             사업소개서·견적서 PDF (3종 공용)
 og.png            카톡/SNS 미리보기 이미지 (공용)
 apple-touch-icon.png  아이폰 홈화면 아이콘 (공용)
 CNAME             커스텀 도메인 지정 — 지우면 도메인 끊김!
-mandalart/        개인 만다라트 관리 페이지(index.html) + 가이드(GUIDE.md) + 행복 시스템 보고서(SYSTEM.md) — 명함과 무관, /mandalart/ 로 접속
-research_notes/   SYSTEM.md의 근거가 된 조사 노트(테마별 10편, 출처 URL 포함)
+mandalart/        개인 만다라트 관리 페이지(index.html) + 근거 문서(GUIDE·SYSTEM·LIFE.md) — 명함과 무관, /mandalart/ 로 접속
+  tools/          검사·테스트(check.mjs 가 필수 관문), packs/ 저장소 개선안, cycles/ 후보 목록·사이클 기록
+research_notes/   근거 조사 노트(출처 URL 포함), cycles/ 아래는 개선 사이클의 노트
+.claude/          만다라트 개선 사이클의 규칙(skills/mandalart-improve)과 저장 워크플로(workflows/mandalart-cycle.js)
+.gitignore        만다라트 개인 기록 파일이 공개 저장소에 올라가지 않게 막는다
 ```
 
 ## 수정 방법
