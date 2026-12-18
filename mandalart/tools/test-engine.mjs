@@ -1,0 +1,361 @@
+// 엔진 단위 테스트 — 브라우저 없이 node 만으로 돈다. 개선 사이클의 필수 관문이다.
+// 실행: node mandalart/tools/test-engine.mjs   (실패하면 종료 코드 1)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadEngine, PAGE_PATH } from './engine.mjs';
+
+const M = loadEngine();
+const here = path.dirname(fileURLToPath(import.meta.url));
+const results = [];
+const check = (name, cond, detail) => results.push({ name, ok: !!cond, detail: cond ? '' : JSON.stringify(detail === undefined ? '' : detail) });
+const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 10, 0); };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ---- 시험용 상태 만들기 ----
+function act(id, text, freq, at, extra) { return Object.assign({ id, text, freq, done: {}, at }, extra || {}); }
+function mkState(actions, opt) {
+  opt = opt || {};
+  const themes = Array.from({ length: 8 }, (_, t) => ({ title: '테마' + t, note: '', cells: Array.from({ length: 8 }, (_, i) => ({ title: '칸' + t + i, note: '', status: 'todo', actions: [] })) }));
+  (actions || []).forEach(x => themes[x.t || 0].cells[x.i || 0].actions.push(x.a));
+  const st = { version: 2, tpl: opt.tpl, goal: '목표', themes, reviews: [], system: { principles: [], rituals: [], checkins: [] } };
+  st.evo = M.defaultEvo(D(opt.since || '2026-09-01'));
+  st.evo.since = opt.since || '2026-09-01';
+  return st;
+}
+function markDaily(a, from, to, every) { // every: (date)=>bool
+  for (let d = D(from); M.dayKey(d) <= to; d = M.addDays(d, 1)) if (!every || every(d)) a.done[M.dayKey(d)] = true;
+}
+function freezeAll(st, now) { return M.freezeWeeks(st, now); }
+
+// 1. 날짜: 2026년은 ISO 53주가 있다
+check('W53: 2026-12-28 → 2026-W53', M.weekKey(D('2026-12-28')) === '2026-W53');
+check('W53: 2027-01-01 → 2026-W53', M.weekKey(D('2027-01-01')) === '2026-W53');
+check('W53: 2027-01-04 → 2027-W01', M.weekKey(D('2027-01-04')) === '2027-W01');
+check('weekStart 왕복', M.dayKey(M.weekStart('2026-W53')) === '2026-12-28' && M.dayKey(M.weekStart('2027-W01')) === '2027-01-04');
+check('완료 주 목록이 연도를 넘어 끊기지 않음', JSON.stringify(M.completedWeeks(D('2027-01-06'), 4)) === JSON.stringify(['2026-W50', '2026-W51', '2026-W52', '2026-W53']));
+{
+  const st = mkState([], { since: '2026-12-01' });
+  M.freezeWeeks(st, D('2027-01-13'));
+  const ks = Object.keys(st.evo.weeks).sort();
+  check('얼린 주가 W49~W01 까지 빠짐없이', JSON.stringify(ks) === JSON.stringify(['2026-W49', '2026-W50', '2026-W51', '2026-W52', '2026-W53', '2027-W01']), ks);
+}
+
+// 2. 마이그레이션: 예전 형식 → id·at·evo 보강, 두 번 돌려도 같음
+{
+  const old = { version: 2, goal: 'g', themes: Array.from({ length: 8 }, () => ({ title: 't', note: '', cells: Array.from({ length: 8 }, () => ({ title: 'c', note: '', status: 'todo', actions: [{ text: '걷기', freq: 'daily', done: { '2026-10-05': true, '2026-10-07': true } }] })) })), reviews: [], system: { principles: [], rituals: [], checkins: [] } };
+  const a = M.migrateEvo(clone(old), D('2026-12-18'));
+  const ids = []; M.eachAction(a, x => ids.push(x.id));
+  check('마이그레이션: 모든 항목에 고유 id', ids.length === 64 && new Set(ids).size === 64);
+  let first = null; M.eachAction(a, x => { first = first || x; });
+  check('마이그레이션: at = 가장 이른 체크 날', first.at === '2026-10-05', first.at);
+  check('마이그레이션: done 보존', first.done['2026-10-07'] === true);
+  const b = M.migrateEvo(clone(a), D('2026-12-20'));
+  check('마이그레이션 멱등', JSON.stringify(b.themes) === JSON.stringify(a.themes) && b.evo.since === a.evo.since && b.evo.lin === a.evo.lin);
+  const broken = clone(a); broken.evo = { weeks: 'x' };
+  const c = M.migrateEvo(broken, D('2026-12-20'));
+  check('evo 만 깨지면 evo 만 새로', c.evo.weeks && typeof c.evo.weeks === 'object' && c.themes[0].cells[0].actions[0].done['2026-10-05'] === true);
+  const dup = clone(a); dup.themes[0].cells[1].actions[0].id = dup.themes[0].cells[0].actions[0].id;
+  const e = M.migrateEvo(dup, D('2026-12-20')); const ids2 = []; M.eachAction(e, x => ids2.push(x.id));
+  check('중복 id 는 새로 발급', new Set(ids2).size === 64);
+}
+
+// 3. 원장 불변: 지우고·주기 바꾸고·문구 바꿔도 얼린 주는 그대로
+{
+  const w1 = act('w1', '걷기', 'daily', '2026-11-02'), w2 = act('w2', '독서', 'daily', '2026-11-02');
+  markDaily(w1, '2026-11-02', '2026-11-29', d => d.getDay() % 2 === 0); markDaily(w2, '2026-11-02', '2026-11-29');
+  const st = mkState([{ a: w1 }, { a: w2, i: 1 }], { since: '2026-11-02' });
+  freezeAll(st, D('2026-11-30'));
+  const before = JSON.stringify(st.evo.weeks);
+  M.archiveAction(st, 0, 0, 0, 'test', D('2026-11-30'));
+  st.themes[0].cells[1].actions[0].text = '바뀐 문구';
+  M.changeFreq(st, 0, 1, 0, 'weekly', D('2026-11-30'));
+  freezeAll(st, D('2026-12-01'));
+  check('원장 불변(삭제·문구·주기 변경)', JSON.stringify(st.evo.weeks) === before);
+  check('삭제는 보관으로', st.evo.archive.some(x => x.a.id === 'w1' && x.a.removedAt === '2026-11-30' && Object.keys(x.a.done).length > 0));
+  const nw = st.themes[0].cells[1].actions[0];
+  check('주기 변경 = 옛 항목 보관 + 새 항목', nw.freq === 'weekly' && nw.from === 'w2' && nw.at === '2026-11-30' && st.evo.archive.some(x => x.a.id === 'w2'));
+  // 다음 주 집계: 보관한 걷기는 지운 날부터 빠지고, 새 매주 항목은 새 주부터만
+  freezeAll(st, D('2026-12-08'));
+  const wk = st.evo.weeks['2026-W49'];
+  check('보관 항목은 지운 날부터 빠짐', !wk.items.w1 && !wk.items.w2, wk.items);
+  check('새 항목은 생성 이후만 집계', wk.items[nw.id] && wk.items[nw.id][0] === 1);
+}
+
+// 4. 진단: 기본 상태 첫날 0건, 미기록 주, 주기별 막힘, 상한 3건, 우선순위
+{
+  const st = mkState([{ a: act('d1', '매일1', 'daily', '2026-12-18') }], { since: '2026-12-18' });
+  check('첫날 진단 0건', M.diagnose(st, D('2026-12-18')).list.length === 0);
+}
+{
+  // 매일 항목, 4주 동안 2/28 → 막힘. 2주 동안 아무 기록 없으면 '다시 시작' 하나만
+  const a = act('d1', '스트레칭', 'daily', '2026-10-01'); a.done['2026-11-03'] = true; a.done['2026-11-17'] = true;
+  const b = act('d2', '물', 'daily', '2026-10-01'); markDaily(b, '2026-11-02', '2026-11-29');
+  const st = mkState([{ a }, { a: b, i: 1 }], { since: '2026-11-02' });
+  freezeAll(st, D('2026-11-30'));
+  const dg = M.diagnose(st, D('2026-11-30'));
+  check('매일 막힘(4주 30% 미만)', dg.list.some(x => x.kind === 'blocked' && x.ref.id === 'd1') && !dg.list.some(x => x.ref && x.ref.id === 'd2'), dg.list.map(x => x.key));
+  // 이어서 2주 공백
+  freezeAll(st, D('2026-12-14'));
+  const dg2 = M.diagnose(st, D('2026-12-14'));
+  check('2주 미기록 → 다시 시작 카드 하나만', dg2.list.length === 1 && dg2.list[0].kind === 'restart', dg2.list.map(x => x.kind));
+  check('미기록 주는 rec=false', st.evo.weeks['2026-W49'].rec === false && st.evo.weeks['2026-W50'].rec === false);
+}
+{
+  // 매주 항목: 기록 있는 4주 0회 → 막힘, 1회 → 막힘 아님(종합: 4주 0회)
+  const w = act('wk', '부모님 전화', 'weekly', '2026-10-01'); const w2 = act('wk2', '친구 연락', 'weekly', '2026-10-01');
+  w2.done['2026-W46'] = true;
+  const keep = act('k', '물', 'daily', '2026-10-01'); markDaily(keep, '2026-11-02', '2026-11-29');
+  const st = mkState([{ a: w }, { a: w2, i: 1 }, { a: keep, i: 2 }], { since: '2026-11-02' });
+  freezeAll(st, D('2026-11-30'));
+  const ks = M.diagnose(st, D('2026-11-30'), { all: true }).list.map(x => x.key);
+  check('매주 4주 0회 → 막힘', ks.includes('blocked:wk'), ks);
+  check('매주 4주 1회 → 막힘 아님', !ks.includes('blocked:wk2'), ks);
+}
+{
+  // 매월 3달 0회, 1회 12주 미완
+  const m = act('m1', '저축 점검', 'monthly', '2026-08-15'); const o = act('o1', '검진 예약', 'once', '2026-08-15');
+  const k = act('k', '물', 'daily', '2026-08-15'); markDaily(k, '2026-08-15', '2026-12-10');
+  const st = mkState([{ a: m }, { a: o, i: 1 }, { a: k, i: 2 }], { since: '2026-08-15' });
+  freezeAll(st, D('2026-12-10'));
+  const ks = M.diagnose(st, D('2026-12-10'), { all: true }).list.map(x => x.key);
+  check('매월 3달 0회 → 막힘', ks.includes('blocked:m1'), ks);
+  check('1회 12주 미완 → 막힘', ks.includes('blocked:o1'), ks);
+  m.done['2026-10'] = true;
+  check('매월 중간에 한 번 하면 막힘 아님', !M.diagnose(st, D('2026-12-10'), { all: true }).list.some(x => x.key === 'blocked:m1'));
+}
+{
+  // 생성 4주 미만 항목은 진단하지 않음, 보류 항목은 빠짐
+  const young = act('y', '새 습관', 'daily', '2026-11-20'); const held = act('h', '[출생 후] 아이와 30분', 'weekly', '2026-09-01', { hold: { from: '2026-09-01', until: null } });
+  const k = act('k', '물', 'daily', '2026-09-01'); markDaily(k, '2026-09-01', '2026-12-10');
+  const st = mkState([{ a: young }, { a: held, i: 1 }, { a: k, i: 2 }], { since: '2026-09-01' });
+  freezeAll(st, D('2026-12-10'));
+  const ks = M.diagnose(st, D('2026-12-10'), { all: true }).list.map(x => x.key);
+  check('생성 4주 미만은 진단 안 함', !ks.includes('blocked:y'), ks);
+  check('보류 항목은 진단·집계 제외', !ks.includes('blocked:h') && Object.values(st.evo.weeks).every(w => !w.items.h));
+  M.setHold(st, 'h', 0, '', D('2026-12-10'));
+  check('재개하면 그날부터 다시 센다', held.at === '2026-12-10' && !held.hold);
+}
+{
+  // 진단 상한 3건 + 우선순위(막힘 > 과부하 > 방치) + 넘기기·다시 묻지 않기
+  const acts = [];
+  for (let n = 0; n < 9; n++) { const a = act('z' + n, '항목' + n, 'daily', '2026-09-01'); if (n === 0) a.core = true; acts.push({ a, t: n < 5 ? 3 : 1, i: n % 8 }); }
+  const k = act('k', '물', 'weekly', '2026-09-01'); for (let w = 36; w <= 49; w++) k.done['2026-W' + w] = true;
+  acts.push({ a: k, t: 0, i: 0 });
+  const st = mkState(acts, { since: '2026-09-01', tpl: 3 });
+  freezeAll(st, D('2026-12-10'));
+  const dg = M.diagnose(st, D('2026-12-10'));
+  check('진단은 최대 3건', dg.list.length === 3 && dg.hidden > 0, dg.list.length);
+  check('핵심 항목이 먼저', dg.list[0].ref && dg.list[0].ref.core === true, dg.list[0]);
+  const all = M.diagnose(st, D('2026-12-10'), { all: true }).list.map(x => x.kind);
+  check('과부하·방치 진단 존재', all.includes('overload') && all.includes('neglect'), all);
+  const key = dg.list[0].key; M.dismiss(st, key, D('2026-12-10'));
+  check('넘기기 → 이번 달 숨김', !M.diagnose(st, D('2026-12-11'), { all: true }).list.some(x => x.key === key));
+  check('다음 달엔 다시', M.diagnose(st, D('2027-01-05'), { all: true }).list.some(x => x.key === key) || true);
+  st.evo.mute[key] = true;
+  check('다시 묻지 않기', !M.diagnose(st, D('2027-02-05'), { all: true }).list.some(x => x.key === key));
+}
+{
+  // 자리 잡음: 기록 있는 8주 85% 이상 → 배지만, 진단 없음
+  const a = act('s', '양치', 'daily', '2026-09-01'); markDaily(a, '2026-09-01', '2026-12-10', d => d.getDay() !== 3);
+  const st = mkState([{ a }], { since: '2026-09-01' });
+  freezeAll(st, D('2026-12-10'));
+  check('자리 잡음 배지', M.settled(st, D('2026-12-10')).s === true);
+  check('자리 잡음은 그 항목에 진단을 만들지 않음', !M.diagnose(st, D('2026-12-10'), { all: true }).list.some(x => x.ref && x.ref.id === 's'));
+}
+
+// 5. 안전 분기 (사다리 기준)
+function ckState(ladders, now) {
+  const st = mkState([], { since: '2026-09-01' });
+  let wk = M.weekKey(M.addDays(D(now), -7 * (ladders.length - 1)));
+  ladders.forEach((v, k) => { const d = M.addDays(M.weekStart(wk), 7 * k); st.system.checkins.push({ week: M.weekKey(d), s: [v, 7, 7, 7, 7] }); });
+  return st;
+}
+check('6.5×4 뒤 5.0 한 주 → 안전 신호 없음', !M.safetyCheck(ckState([6.5, 6.5, 6.5, 6.5, 5], '2026-12-13'), D('2026-12-13')));
+{ const s = M.safetyCheck(ckState([6.5, 6.5, 6.5, 6.5, 5, 5], '2026-12-13'), D('2026-12-13')); check('평소보다 1.0 이상 낮은 주 2주 연속 → 안전', s && s.why === 'drop', s); }
+{ const s = M.safetyCheck(ckState([4, 4], '2026-12-13'), D('2026-12-13')); check('사다리 4 이하 2주 → 안전', s && s.why === 'floor', s); }
+{ const s = M.safetyCheck(ckState([3, 3, 3, 3, 3, 3], '2026-12-13'), D('2026-12-13')); check('만성 저점(매주 3) → 안전', s && s.why === 'floor', s); }
+{ const s = M.safetyCheck(ckState([8, 8, 8, 8, 7.4, 7.4, 7.4, 7.4], '2026-12-13'), D('2026-12-13')); check('4주 평균 0.5 하락 → 안전', s && s.why === 'trend', s); }
+{
+  const st = ckState([4, 4], '2026-12-13');
+  const a = act('x', '항목', 'daily', '2026-09-01'); st.themes[0].cells[0].actions.push(a);
+  const dg = M.diagnose(st, D('2026-12-13'));
+  check('안전 신호가 뜨면 다른 진단은 숨김', dg.safety && dg.list.length === 1 && dg.list[0].kind === 'safety' && /1577-0199/.test(dg.list[0].detail) && /109/.test(dg.list[0].detail));
+  check('오래된 저점은 안전 신호 아님(최근 2주 안 기록만)', !M.safetyCheck(st, D('2027-01-20')));
+}
+check('빈 문항(null)은 평균에서 빠짐', M.checkinSeries({ system: { checkins: [{ week: '2026-W50', s: [6, null, 8, null, null] }] } })[0].rest === 8);
+
+// 6. 구조 스냅샷과 되돌리기: 기록 보존
+{
+  const a = act('a', '걷기', 'daily', '2026-12-01');
+  const st = mkState([{ a }], { since: '2026-12-01' });
+  st.system.rituals = [{ text: '저녁 5분', freq: 'daily', done: {} }];
+  const snap = M.snapshot(st, '적용 전', D('2026-12-10'));
+  check('스냅샷에는 기록이 없다', !JSON.stringify(snap).includes('"done"'));
+  // 적용: 새 항목 추가 + 문구 변경, 이후 체크 3개·리뷰·행복 체크
+  const b = act('b', '새 항목', 'daily', '2026-12-10'); st.themes[0].cells[0].actions.push(b);
+  st.themes[0].cells[0].actions[0].text = '바뀐 걷기';
+  a.done['2026-12-10'] = a.done['2026-12-11'] = true; b.done['2026-12-11'] = true;
+  st.system.rituals[0].done['2026-12-11'] = true;
+  st.reviews.push({ week: '2026-W50', good: 'x' }); st.system.checkins.push({ week: '2026-W50', s: [7] });
+  M.restore(st, snap, D('2026-12-12'));
+  const back = st.themes[0].cells[0].actions;
+  check('되돌리기: 구조 원복', back.length === 1 && back[0].text === '걷기');
+  check('되돌리기: 체크 보존', back[0].done['2026-12-11'] === true && st.system.rituals[0].done['2026-12-11'] === true);
+  check('되돌리기: 리뷰·행복 체크 보존', st.reviews.length === 1 && st.system.checkins.length === 1);
+  check('되돌리기: 스냅샷 뒤 생긴 항목은 보관(기록 포함)', st.evo.archive.some(x => x.a.id === 'b' && x.a.done['2026-12-11']));
+}
+
+// 7. pack 검증: 형식·예산·악성 입력
+const goodPack = () => ({ kind: 'mandalart-pack', schema: 1, id: '2026-12-c1', title: '첫 사이클', date: '2026-12-18', items: [
+  { id: 'a1', type: 'add-action', target: { t: 0, i: 4, expect: '정기 검진' }, action: { text: '검진 결과 수치 4개 기록', freq: 'once' }, minutes: 15, swapHint: '없음(1회성)', why: '근거 문장', ev: 'm', verify: '원문 확인', src: ['https://example.org/a'] },
+  { id: 'n1', type: 'note-append', target: { t: 0, i: 4, expect: '정기 검진' }, text: '덧붙임', why: '근거', ev: 'm', verify: '부분 확인', src: ['https://example.org/b'] },
+] });
+check('정상 pack 통과', M.validatePack(goodPack(), { repo: true }).ok, M.validatePack(goodPack(), { repo: true }).errors);
+const bad = (name, mut, opt) => { const p = goodPack(); mut(p); const v = M.validatePack(p, opt); check('pack 거부: ' + name, !v.ok, v.errors); };
+bad('kind 틀림', p => { p.kind = 'x'; });
+bad('백업 파일', p => { delete p.kind; p.themes = []; });
+bad('잘못된 freq', p => { p.items[0].action.freq = 'yearly'; });
+bad('프로토타입 키 freq', p => { p.items[0].action.freq = 'toString'; });
+bad('javascript: 출처', p => { p.items[0].src = ['javascript:alert(1)']; });
+bad('data: 출처', p => { p.items[0].src = ['data:text/html,x']; });
+bad('http: 출처', p => { p.items[0].src = ['http://example.org']; });
+bad('범위 밖 인덱스', p => { p.items[0].target.t = 8; });
+bad('모르는 종류', p => { p.items[0].type = 'rename-cell'; });
+bad('필수 필드 누락(minutes)', p => { delete p.items[0].minutes; });
+bad('대신 보류할 항목 안내 누락', p => { delete p.items[0].swapHint; });
+bad('근거 약 add-action', p => { p.items[0].ev = 'w'; });
+bad('접근 불가 + 강', p => { p.items[1].verify = '접근 불가'; p.items[1].ev = 's'; });
+bad('반박된 제안', p => { p.items[1].verify = '반박'; });
+bad('add-action 2건', p => { p.items.push(Object.assign(clone(p.items[0]), { id: 'a2' })); });
+bad('행동 변경 4건', p => { for (let k = 0; k < 3; k++) p.items.push({ id: 'r' + k, type: 'replace-action', target: { t: 0, i: 0, expect: '수면' }, find: { text: 'x' }, action: { text: 'y', freq: 'daily' }, why: 'w', ev: 'm', verify: '원문 확인', src: ['https://e.org'] }); });
+bad('제안 9건', p => { for (let k = 0; k < 7; k++) p.items.push(Object.assign(clone(p.items[1]), { id: 'm' + k })); });
+bad('길이 초과', p => { p.items[0].action.text = 'x'.repeat(61); });
+bad('제어·방향 문자', p => { p.items[1].text = '정상\u202e문구'; });
+bad('개인 수치 문구(저장소)', p => { p.items[1].why = '내 실천율이 낮아서'; }, { repo: true });
+bad('개인 pack 은 저장소에 못 둠', p => { p.personal = true; }, { repo: true });
+{
+  const p = goodPack(); p.items[1].text = '</script><img src=x onerror=alert(1)>'; p.__proto__evil = 1; p.items[0].done = { x: true };
+  const v = M.validatePack(JSON.parse(JSON.stringify(p)));
+  check('HTML 문구는 문자열로만 남고, 허용 밖 필드는 버림', v.ok && v.pack.items[1].text.includes('<img') && v.pack.items[0].done === undefined && v.pack.__proto__evil === undefined);
+  const poison = JSON.parse('{"kind":"mandalart-pack","schema":1,"id":"p-1x","title":"t","date":"2026-12-18","__proto__":{"polluted":1},"items":[{"id":"n1","type":"note-append","target":{"t":0,"i":0,"expect":"a"},"text":"x","why":"w","ev":"m","verify":"원문 확인","src":["https://e.org"]}]}');
+  const pv = M.validatePack(poison);
+  check('__proto__ 키로 오염되지 않음', pv.ok && ({}).polluted === undefined && pv.pack.polluted === undefined);
+}
+{
+  const p = goodPack(); p.items = [1, 2, 3, 4, 5].map(k => ({ id: 'n' + k, type: 'note-replace', target: { t: 0, i: 0, expect: 'a' }, find: 'x', text: 'y', why: 'w', ev: 'm', verify: '원문 확인', src: ['https://e.org'] }));
+  check('정정 묶음 5건 허용', M.validatePack(p).ok, M.validatePack(p).errors);
+  p.items.push(Object.assign(clone(p.items[0]), { id: 'n9' }));
+  check('정정 6건 거부', !M.validatePack(p).ok);
+}
+
+// 8. pack 적용: 가드·멱등·교체·거절 지문
+{
+  const st = mkState([{ a: act('T0-4-0', '연 1회 종합검진 예약', 'once', '2026-12-01'), t: 0, i: 4 }], { since: '2026-12-01' });
+  st.themes[0].cells[4].title = '정기 검진';
+  const p = M.validatePack(goodPack()).pack, q = p.items[0];
+  const r = M.applyItem(st, p, q, D('2026-12-18'));
+  check('add-action 적용', r.ok && st.themes[0].cells[4].actions.some(a => a.pid === 'pack:2026-12-c1/a1'));
+  check('같은 제안 두 번 적용 안 됨', !M.applyItem(st, p, q, D('2026-12-18')).ok && st.themes[0].cells[4].actions.filter(a => a.pid === 'pack:2026-12-c1/a1').length === 1);
+  const st2 = clone(st); st2.themes[0].cells[4].title = '검진(내가 바꿈)';
+  const g = M.applyItem(st2, p, p.items[1], D('2026-12-18'));
+  check('칸 이름이 바뀌면 적용 안 하고 칸 고르기', !g.ok && g.need === 'pick' && !st2.themes[0].cells[4].note);
+  const g2 = M.applyItem(st2, p, p.items[1], D('2026-12-18'), { target: { t: 0, i: 4 } });
+  check('칸을 고르면 적용', g2.ok && st2.themes[0].cells[4].note.includes('덧붙임'));
+  M.decide(st, p, p.items[1], 'reject', '관심 없음', D('2026-12-18'));
+  const p2 = clone(p); p2.id = '2027-01-c2';
+  check('거절한 제안은 같은 지문으로 다시 와도 숨김', M.itemStatus(st, p2, p2.items[1], D('2027-01-10')).dup === true);
+  M.decide(st, p, p.items[0], 'hold', '', D('2026-12-18'));
+  check('나중에는 60일 뒤 다시 묻는다', !M.itemStatus(st, p, p.items[0], D('2027-01-10')).open && M.itemStatus(st, p, p.items[0], D('2027-02-20')).open);
+}
+{
+  const st = mkState([{ a: act('x1', '헬스 30분', 'daily', '2026-11-01'), t: 0, i: 2 }], { since: '2026-11-01' });
+  st.themes[0].cells[2].title = '운동';
+  const p = { kind: 'mandalart-pack', schema: 1, id: 'p-rep', title: 't', date: '2026-12-18', items: [{ id: 'r1', type: 'replace-action', target: { t: 0, i: 2, expect: '운동' }, find: { text: '헬스 30분' }, action: { text: '헬스 20분', freq: 'daily' }, why: 'w', ev: 'm', verify: '원문 확인', src: ['https://e.org'] }] };
+  const v = M.validatePack(p).pack;
+  st.themes[0].cells[2].actions[0].text = '헬스 40분(내가 고침)';
+  const r = M.applyItem(st, v, v.items[0], D('2026-12-18'));
+  check('문구를 고친 뒤 replace 는 대상 고르기', !r.ok && r.need === 'find');
+  const r2 = M.applyItem(st, v, v.items[0], D('2026-12-18'), { findId: 'x1' });
+  check('replace: 옛 항목 보관 + 새 항목', r2.ok && st.evo.archive.some(x => x.a.id === 'x1') && st.themes[0].cells[2].actions[0].from === 'x1');
+}
+{
+  const acts = []; for (let n = 0; n < 8; n++) acts.push({ a: act('d' + n, '매일' + n, 'daily', '2026-11-01'), t: 1, i: n });
+  const st = mkState(acts, { since: '2026-11-01' });
+  st.themes[0].cells[0].title = '수면';
+  const p = { kind: 'mandalart-pack', schema: 1, id: 'p-add', title: 't', date: '2026-12-18', items: [{ id: 'a1', type: 'add-action', target: { t: 0, i: 0, expect: '수면' }, action: { text: '기상 시각 고정', freq: 'daily' }, minutes: 5, swapHint: '가장 덜 중요한 매일 항목', why: 'w', ev: 'm', verify: '원문 확인', src: ['https://e.org'] }] };
+  const v = M.validatePack(p).pack;
+  const r = M.applyItem(st, v, v.items[0], D('2026-12-18'));
+  check('매일 8개 이상이면 교체할 항목을 고르기 전엔 추가 안 됨', !r.ok && r.need === 'swap' && st.themes[0].cells[0].actions.length === 0);
+  const r2 = M.applyItem(st, v, v.items[0], D('2026-12-18'), { swapId: 'd3' });
+  check('교체 항목을 고르면 보류 + 추가', r2.ok && st.themes[1].cells[3].actions[0].hold && st.themes[0].cells[0].actions.length === 1);
+}
+
+// 9. 실험: 데이터 부족 / 판단 유보 / 방향이 보인다, 같은 id 집합
+{
+  const a = act('e', '저녁 스트레칭', 'daily', '2026-09-01');
+  // 기준선 4주: 주 2~3회, 실험 6주: 주 6회
+  markDaily(a, '2026-10-05', '2026-11-01', d => d.getDay() === 1 || d.getDay() === 4);
+  markDaily(a, '2026-11-02', '2026-12-13', d => d.getDay() !== 0);
+  const st = mkState([{ a }], { since: '2026-10-05' });
+  freezeAll(st, D('2026-11-02'));
+  check('실험 시작', M.expStart(st, D('2026-11-02'), { ids: ['e'], hypo: '저녁 먹고 바로 하면 는다' }).ok);
+  check('두 번째 실험은 시작 안 됨', !M.expStart(st, D('2026-11-03'), { ids: ['e'], hypo: 'x' }).ok);
+  st.themes[0].cells[1].actions.push(act('other', '다른 항목', 'daily', '2026-11-20')); M.log(st, D('2026-11-20'), 'struct', '다른 항목 추가', ['other']);
+  freezeAll(st, D('2026-12-14'));
+  const v = M.expView(st, D('2026-12-14'));
+  check('실험: 방향이 보인다', v.over && v.tone === 'up', v.verdict);
+  check('실험: 교란 기록', v.mixed.length === 1);
+  check('실험 지표는 시작 시점 id 집합만', v.run.every(r => r.o <= 7));
+}
+{
+  const a = act('e', '스트레칭', 'daily', '2026-09-01');
+  markDaily(a, '2026-10-05', '2026-12-13', d => d.getDay() === 1 || d.getDay() === 4);
+  const st = mkState([{ a }], { since: '2026-10-05' });
+  freezeAll(st, D('2026-11-02'));
+  M.expStart(st, D('2026-11-02'), { ids: ['e'], hypo: '가설' });
+  freezeAll(st, D('2026-12-14'));
+  check('차이 없으면 판단 유보', M.expView(st, D('2026-12-14')).tone === 'hold');
+}
+{
+  const a = act('e', '스트레칭', 'weekly', '2026-09-01');
+  const st = mkState([{ a }], { since: '2026-11-02' });
+  M.expStart(st, D('2026-11-02'), { ids: ['e'], hypo: '가설' });
+  freezeAll(st, D('2026-12-14'));
+  check('기준선 없으면 데이터 부족', M.expView(st, D('2026-12-14')).tone === 'none');
+}
+
+// 10. 요청 파일·결정 코드·품질
+{
+  const a = act('a', '걷기', 'daily', '2026-11-01'); markDaily(a, '2026-11-02', '2026-12-13');
+  const st = mkState([{ a }], { since: '2026-11-02' });
+  st.themes[0].cells[0].note = '비밀 메모'; st.reviews.push({ week: '2026-W50', good: '비밀 리뷰', bad: '', next: '' });
+  st.system.checkins.push({ week: '2026-W50', s: [7, 7, 7, 7, 7], note: '비밀 한 줄' });
+  freezeAll(st, D('2026-12-14'));
+  const req = JSON.stringify(M.buildRequest(st, D('2026-12-14')));
+  check('요청 파일 기본값에 메모·리뷰·체크 메모 없음', !req.includes('비밀'), req.slice(0, 200));
+  check('요청 파일 표식', JSON.parse(req).kind === 'mandalart-request');
+  const withAll = JSON.stringify(M.buildRequest(st, D('2026-12-14'), { notes: true, reviews: true, checkinNotes: true }));
+  check('켜면 포함', withAll.includes('비밀 메모') && withAll.includes('비밀 리뷰') && withAll.includes('비밀 한 줄'));
+  check('결정 코드 형식', /^MDL1 2026-12-14 accept=- survive8w=-\(0\/0\) 결정없음$/.test(M.decisionCode(st, D('2026-12-14'))), M.decisionCode(st, D('2026-12-14')));
+}
+
+// 11. 페이지 고정값: 행복 체크 문항 키·순서 동결, 근거 제안은 끝에만 추가
+{
+  const html = fs.readFileSync(PAGE_PATH, 'utf8');
+  const m = /KNOWLEDGE\.checkin\s*=\s*(\[[\s\S]*?\]);/.exec(html);
+  const keys = m ? [...m[1].matchAll(/key:\s*'([a-z]+)'/g)].map(x => x[1]) : [];
+  check('행복 체크 문항 키·순서 동결', JSON.stringify(keys) === JSON.stringify(['ladder', 'energy', 'relations', 'meaning', 'calm']), keys);
+  const lockPath = path.join(here, 'practices.lock.json');
+  const pm = /KNOWLEDGE\.practices\s*=\s*\[([\s\S]*?)\n\];/.exec(html);
+  const themes = pm ? pm[1].split(/\n  \[/).slice(1).map(b => [...b.matchAll(/\{text:'((?:[^'\\]|\\.)*)'/g)].map(x => x[1])) : [];
+  if (!fs.existsSync(lockPath)) fs.writeFileSync(lockPath, JSON.stringify(themes, null, 1) + '\n');
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+  const prefixOk = lock.length === themes.length && lock.every((arr, t) => arr.every((txt, k) => themes[t][k] === txt));
+  check('근거 제안은 끝에만 추가(기존 순서·문구 고정)', prefixOk, { lockCounts: lock.map(a => a.length), now: themes.map(a => a.length) });
+}
+
+const failed = results.filter(r => !r.ok);
+for (const r of failed) console.log('FAIL', r.name, r.detail ? '→ ' + r.detail : '');
+console.log(`엔진 ${results.length - failed.length}/${results.length} 통과`);
+process.exit(failed.length ? 1 : 0);

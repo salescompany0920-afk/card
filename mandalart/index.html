@@ -101,7 +101,7 @@
   .goalbar .tag{font-size:11.5px; letter-spacing:.14em; font-weight:700; text-transform:uppercase}
   .goalbar .goal{font-family:var(--serif); font-size:22px; font-weight:700; line-height:1.3; letter-spacing:-.01em; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere}
   .goalbar .goal.empty{font-family:var(--font); font-size:15px; font-weight:600; color:#fff}
-  .goalbar .hint{font-size:12.5px; margin-top:auto; padding-top:6px}
+  .goalbar .hint{font-size:12.5px; margin-top:auto; padding-top:6px; color:#fff}
   .goalbar .stats{display:flex; gap:8px; flex:none; align-self:flex-start; position:relative; z-index:1}
   .goalbar .stat{min-width:92px; background:rgba(70,22,4,.24); border:1px solid rgba(255,255,255,.28); border-radius:12px; padding:10px 12px; text-align:left}
   .goalbar .stat b{display:block; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; letter-spacing:-.02em}
@@ -189,7 +189,7 @@
   .btn.ghost:hover{border-color:var(--accent)}
 
   /* ---------- 카드 공통 ---------- */
-  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:14px}
   .cardx{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; box-shadow:var(--shadow); min-width:0}
   .cardx h2{font-size:14px; font-weight:800; color:var(--ink); margin-bottom:10px; display:flex; gap:10px; align-items:center; word-break:keep-all}
   .cardx h2 span{margin-left:auto; color:var(--sub); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap}
@@ -222,7 +222,7 @@
   .reviews li b{display:block; font-size:12px; color:var(--sub); margin-bottom:3px; font-variant-numeric:tabular-nums}
 
   /* ---------- 시스템 ---------- */
-  .cards.sys{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .cards.sys{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
   .cardx.wide{grid-column:1 / -1}
   .princ{list-style:none; counter-reset:p}
   .princ li{display:flex; gap:8px; align-items:flex-start; padding:5px 0; border-top:1px solid var(--line-2)}
@@ -233,8 +233,8 @@
   .princ textarea{flex:1 1 0; width:0; min-width:0; border:1px solid transparent; border-radius:8px; padding:7px 8px; background:transparent; font-size:14px; line-height:1.45; resize:none; overflow:hidden; field-sizing:content}
   .princ textarea:focus{border-color:var(--line); background:var(--card-2); outline:none}
   .princ + .addrow{margin-top:8px}
-  .chk{display:grid; grid-template-columns:1fr; gap:10px}
-  .chk .q{display:grid; grid-template-columns:1fr 48px; gap:10px; align-items:center}
+  .chk{display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
+  .chk .q{display:grid; grid-template-columns:minmax(0,1fr) 48px; gap:10px; align-items:center}
   .chk .q label{font-size:13.5px; font-weight:600}
   .chk .q label small{display:block; color:var(--sub); font-size:11.5px; font-weight:400}
   .chk input[type=range]{width:100%; accent-color:var(--accent); margin:-4px 0 2px}
@@ -294,6 +294,77 @@
   .wish{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0}
   .wish b{font-size:13.5px} .wish span{font-size:11.5px; color:var(--sub); word-break:keep-all} .wish em{font-style:normal; font-weight:800; font-size:18px; font-variant-numeric:tabular-nums}
   @media (max-width:720px){ .wishes{grid-template-columns:repeat(2,1fr)} }
+  /* ---------- 성장 ---------- */
+  .tab.alert::after{content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); flex:none}
+  .loop{list-style:none; display:flex; flex-wrap:wrap; gap:6px 10px; counter-reset:lp; margin:0 0 12px}
+  .loop li{counter-increment:lp; display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--sub)}
+  .loop li::before{content:counter(lp); width:20px; height:20px; border-radius:50%; background:var(--soft); color:var(--accent-deep); display:flex; align-items:center; justify-content:center; font-size:11px; flex:none}
+  .loop li:not(:last-child)::after{content:"→"; color:var(--mute); margin-left:4px}
+  .gstats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:10px}
+  .gstat{background:var(--card-2); border:1px solid var(--line-2); border-radius:12px; padding:10px 12px; min-width:0}
+  .gstat b{display:block; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.15}
+  .gstat span{display:block; font-size:11.5px; color:var(--sub); margin-top:3px}
+  .diag, .pitem{border-top:1px solid var(--line-2); padding:12px 0; display:flex; flex-direction:column; gap:7px; min-width:0}
+  .diag:first-of-type, .pitem:first-of-type{border-top:0; padding-top:2px}
+  .dhead{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-width:0}
+  .dhead b{font-size:14px; min-width:0; overflow-wrap:anywhere}
+  .kind{font-size:11px; font-weight:800; border-radius:999px; padding:2px 8px; white-space:nowrap}
+  .k-safe{background:var(--accent); color:var(--on-accent)} .k-warn{background:var(--warn-bg); color:var(--warn-ink)}
+  .k-info{background:var(--soft); color:var(--accent-deep)} .k-mute{background:var(--line-2); color:var(--sub)}
+  .ddet, .pbody{font-size:13.5px; overflow-wrap:anywhere} .pbody{font-weight:700}
+  .ptarget{font-size:12.5px; color:var(--sub)}
+  .pwhy{font-size:12.5px; color:var(--sub); line-height:1.55} .pwhy a{color:var(--accent-deep); font-weight:700; text-decoration:none; margin-right:6px}
+  .dacts, .reason, .row.gap{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .reason span{font-size:12px; color:var(--sub); margin-right:2px}
+  .row.gap{margin-top:10px}
+  .btn.sm{padding:7px 11px; font-size:12.5px; border-radius:9px; min-height:34px; display:inline-flex; align-items:center}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .hint{font-size:12px; color:var(--sub); line-height:1.5}
+  .warn{font-size:12.5px; color:var(--warn-ink); background:var(--warn-bg); border-radius:8px; padding:7px 10px}
+  .lock{font-size:12.5px; color:var(--accent-deep); background:var(--soft); border-radius:8px; padding:7px 10px}
+  .picklist{display:flex; flex-direction:column; gap:6px; max-height:220px; overflow:auto; padding:2px 0}
+  .pick{display:flex; align-items:flex-start; gap:8px; font-size:13px; cursor:pointer; min-width:0}
+  .pick span{min-width:0; overflow-wrap:anywhere} .pick small{color:var(--sub); margin-left:auto; white-space:nowrap}
+  .pick input{width:18px; height:18px; accent-color:var(--accent); flex:none; margin-top:1px}
+  .grow-in, .formcol input, .formcol select, .pitem select{width:100%; min-width:0; border:1px solid var(--line); border-radius:8px; padding:9px 11px; background:var(--card-2); font-size:13.5px}
+  .formcol{display:flex; flex-direction:column; gap:8px; margin:8px 0}
+  .pack{display:flex; flex-direction:column}
+  .pack + .pack{margin-top:10px; padding-top:8px; border-top:1px dashed var(--line)}
+  .phead{display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px; font-size:12.5px; margin-bottom:4px}
+  .phead span{color:var(--sub)}
+  .pitem .ev{font-size:10.5px; font-weight:800; border-radius:6px; padding:1px 6px}
+  .pitem .ev.s{background:var(--ok-bg); color:var(--ok-ink)} .pitem .ev.m{background:var(--warn-bg); color:var(--warn-ink)} .pitem .ev.w{background:var(--line-2); color:var(--sub)}
+  .ver{font-size:10.5px; color:var(--sub); border:1px solid var(--line); border-radius:6px; padding:0 6px}
+  .declist{list-style:none; display:flex; flex-direction:column; gap:5px; margin-top:6px; font-size:12.5px} .declist small{color:var(--mute)}
+  .snaps{list-style:none; display:flex; flex-direction:column}
+  .snaps li{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line-2); font-size:13px}
+  .snaps li:first-child{border-top:0} .snaps li span{min-width:0} .snaps small{color:var(--mute); white-space:nowrap}
+  .exptbl{width:100%; border-collapse:collapse; font-size:12.5px; margin:8px 0; font-variant-numeric:tabular-nums}
+  .exptbl th, .exptbl td{text-align:left; padding:5px 6px; border-top:1px solid var(--line-2)} .exptbl th{color:var(--sub); font-weight:700; border-top:0}
+  .exptbl tr.base td{color:var(--sub)}
+  .verdict{font-size:13.5px; font-weight:700; border-radius:8px; padding:8px 10px; background:var(--card-2); line-height:1.5}
+  .verdict.up{background:var(--ok-bg); color:var(--ok-ink)} .verdict.none{background:var(--line-2); color:var(--sub)}
+  .clabel{font-size:12px; font-weight:700; color:var(--sub); margin-top:8px}
+  .chart .gap-mark{stroke:var(--mute); stroke-width:2; stroke-dasharray:3 3}
+  .chart .ln{fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round} .chart .ln.a{stroke:var(--accent)} .chart .ln.b{stroke:var(--h5); stroke-dasharray:5 4}
+  .chart .dot{stroke:var(--card); stroke-width:2} .chart .dot.a{fill:var(--accent)} .chart .dot.b{fill:var(--h5)}
+  .legend{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--sub); margin-top:4px}
+  .legend i{display:inline-block; width:14px; height:0; border-top:3px solid; margin-right:5px; vertical-align:3px}
+  .legend .sw-a{border-color:var(--accent)} .legend .sw-b{border-color:var(--h5); border-top-style:dashed}
+  .copybox{width:100%; min-height:72px; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; background:var(--card-2); margin-top:8px}
+  .toast{position:fixed; left:50%; transform:translate(-50%, 16px); bottom:calc(20px + var(--tabbar) + env(safe-area-inset-bottom,0px)); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:12px; font-size:13px; line-height:1.45; width:max-content; max-width:min(520px, calc(100vw - 32px)); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:30}
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .recovery{background:var(--warn-bg); color:var(--warn-ink); border-radius:var(--r); padding:14px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13.5px}
+  .recovery p{flex:1 1 260px; min-width:0}
+  .acts li.actmeta{border-top:0; padding:0 0 10px; flex-wrap:wrap; gap:6px}
+  .chip{border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; color:var(--sub); background:var(--card); min-height:30px}
+  .chip.on{background:var(--soft); color:var(--accent-deep); border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
+  .cue-in{flex:1 1 150px; min-width:0; border:1px dashed var(--line); border-radius:8px; padding:6px 9px; font-size:12.5px; background:var(--card)}
+  .todo .cue{display:block; font-size:12px; color:var(--accent-deep)}
+  .todo .settled{font-size:11px; color:var(--ok-ink); background:var(--ok-bg); border-radius:999px; padding:2px 8px; white-space:nowrap}
+  .chk input[type=range].unset{opacity:.4}
+  details.tbl table th{text-align:left; color:var(--sub); font-weight:700; padding:4px 0}
+
   details.help{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px 20px; font-size:13.5px}
   details.help summary{font-weight:800; cursor:pointer}
   details.help ol{padding-left:18px; margin-top:10px; display:flex; flex-direction:column; gap:5px}
@@ -310,8 +381,10 @@
     :root{--tabbar:64px}
     .topbar-in{min-height:56px}
     .brand h1{font-size:16px}
-    .tabs{position:fixed; left:0; right:0; bottom:0; margin:0; border-radius:0; border:0; border-top:1px solid var(--line); background:var(--card); padding:6px var(--gutter-r) calc(6px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); display:grid; grid-template-columns:repeat(4,1fr); gap:0; z-index:15; box-shadow:0 -6px 20px rgba(0,0,0,.05)}
-    .tab{flex-direction:column; gap:3px; padding:6px 2px; font-size:11px; border-radius:10px; justify-content:center}
+    .tabs{position:fixed; left:0; right:0; bottom:0; margin:0; border-radius:0; border:0; border-top:1px solid var(--line); background:var(--card); padding:6px var(--gutter-r) calc(6px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; z-index:15; box-shadow:0 -6px 20px rgba(0,0,0,.05)}
+    .tab{flex-direction:column; gap:3px; padding:6px 0; font-size:10.5px; border-radius:10px; justify-content:center; white-space:nowrap; position:relative}
+    .tab.alert::after{position:absolute; top:5px; right:calc(50% - 16px)}
+    .gstats{grid-template-columns:repeat(2,minmax(0,1fr))}
     .tab .icon{width:20px; height:20px}
     .tab[aria-selected="true"]{background:var(--soft); color:var(--accent-deep); box-shadow:none}
     .menu{margin-left:auto}
@@ -341,7 +414,7 @@
   @media print{
     :root, :root:not([data-theme="light"]), :root[data-theme="dark"]{--bg:#fff; --card:#fff; --card-2:#fafafa; --ink:#000; --sub:#444; --mute:#666; --line:#ddd; --line-2:#eee; --soft:#fdeee7; color-scheme:light}
     body{padding:0; background:#fff; color:#000}
-    .topbar, .goalbar, .viewbar, .focusbar, details.help, footer, .panel, .scrim, #view-today, #view-review, #view-system, .v3bar, .wishes{display:none !important}
+    .topbar, .goalbar, .viewbar, .focusbar, details.help, footer, .panel, .scrim, #view-today, #view-review, #view-system, #view-grow, .v3bar, .wishes, .recovery, .toast{display:none !important}
     .wrap{max-width:none; padding:0}
     .boardwrap{border:0; box-shadow:none; padding:0}
     #view-board{display:block !important}
@@ -372,6 +445,7 @@
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-grow" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
 </svg>
 <header class="topbar">
   <div class="topbar-in">
@@ -383,6 +457,7 @@
       <button class="tab" role="tab" data-view="board" aria-selected="true"><svg class="icon"><use href="#i-grid"/></svg>만다라트</button>
       <button class="tab" role="tab" data-view="today" aria-selected="false"><svg class="icon"><use href="#i-check"/></svg>오늘 실천</button>
       <button class="tab" role="tab" data-view="review" aria-selected="false"><svg class="icon"><use href="#i-chart"/></svg>주간 리뷰</button>
+      <button class="tab" role="tab" data-view="grow" aria-selected="false"><svg class="icon"><use href="#i-grow"/></svg>성장</button>
       <button class="tab" role="tab" data-view="system" aria-selected="false"><svg class="icon"><use href="#i-compass"/></svg>시스템</button>
     </nav>
     <details class="menu" id="menu">
@@ -400,6 +475,7 @@
   </div>
 </header>
 <main class="wrap">
+  <div class="recovery hidden" id="recovery" role="alert"><p><b>저장된 데이터를 읽지 못했다.</b> 원본은 지우지 않고 그대로 두었다. 지금 화면은 기본 템플릿이고 저장하지 않는다. 원본을 내려받아 두고 새로 시작하거나, JSON 백업이 있으면 더보기 메뉴에서 가져온다.</p><button class="btn sm" id="rec-dl" type="button">원본 내려받기</button><button class="btn sm ghost" id="rec-new" type="button">새로 시작(원본은 보관)</button></div>
   <section class="goalbar" aria-label="핵심 목표">
     <button class="main" id="goalbar" type="button">
       <span class="tag">핵심 목표 · Center</span>
@@ -410,7 +486,7 @@
   </section>
   <div class="print-goal" id="print-goal"></div>
   <div class="v3bar hidden" id="v3bar"><p><b>인생 만다라트 v3가 준비됐다.</b> 네 가지 소망(아이·손주, 건강, 경제, 몰입)에 맞춰 7칸을 새로 넣고 겹치는 칸을 합쳤다. 적용하면 8테마 64칸이 바뀌고 리뷰·행복 체크·원칙은 그대로 남는다. 적용 뒤에도 더보기 메뉴의 'v3 적용 전으로 되돌리기'로 돌아갈 수 있다.</p><button class="btn" id="v3-apply" type="button">v3 적용</button><button class="btn ghost" id="v3-skip" type="button">나중에</button></div>
-  <div class="wishes hidden" id="wishes" aria-label="네 가지 소망과 바탕(관계)의 실천율: 매일·매주·이번 달 항목 기준"></div>
+  <div class="wishes hidden" id="wishes" aria-label="네 가지 소망과 바탕(관계)의 이번 주 실천율(매일·매주 항목, 진행 중)"></div>
 
   <section id="view-board">
     <div class="viewbar">
@@ -435,7 +511,7 @@
     <div class="cards">
       <div class="cardx">
         <h2>이번 주 테마별 실천 <span id="week-label"></span></h2>
-        <p class="help-line">매일·매주 항목 기준. 아직 안 한 매월·1회 항목은 남은 일로 세고, 끝낸 것은 제외한다.</p>
+        <p class="help-line">매일·매주 진행 항목 기준(보류 제외). 매월·1회 항목은 이번 달 완료 수로 따로 센다. 끝난 주의 추세는 성장 탭에 있다.</p>
         <ul class="prog" id="prog-list"></ul>
       </div>
       <div class="cardx">
@@ -446,6 +522,18 @@
         <button class="btn" id="rv-save" type="button">리뷰 저장</button>
         <ul class="reviews" id="rv-list"></ul>
       </div>
+    </div>
+  </section>
+
+  <section id="view-grow" class="hidden">
+    <div class="cards sys">
+      <div class="cardx wide" id="g-sum"></div>
+      <div class="cardx" id="g-diag"></div>
+      <div class="cardx" id="g-inbox"></div>
+      <div class="cardx" id="g-trend"></div>
+      <div class="cardx" id="g-exp"></div>
+      <div class="cardx" id="g-ask"></div>
+      <div class="cardx" id="g-hist"></div>
     </div>
   </section>
 
@@ -499,6 +587,7 @@
 </main>
 
 <div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="편집" inert>
   <header>
     <div>
@@ -510,10 +599,570 @@
   <div class="foot"><span>입력하면 바로 저장됨</span></div>
 </aside>
 
+<script id="mdl-engine">
+/* 만다라트 엔진 — 화면·저장소를 건드리지 않는 순수 함수 모음.
+   페이지(아래 스크립트)와 mandalart/tools/*.mjs 가 같은 코드를 쓴다. 시계는 항상 인자로 받는다.
+   TH 의 숫자는 거의 모두 근거가 약한 출발값이다. 개선 사이클이 3사이클 뒤 데이터로 조정한다(mandalart/cycles/README.md). */
+(function(root){
+'use strict';
+const FREQ = {daily:'매일', weekly:'매주', monthly:'매월', once:'1회'};
+const RFREQ = {daily:'매일', weekly:'매주', monthly:'매월', quarterly:'분기', yearly:'연간'};
+const has = (o,k) => o != null && Object.prototype.hasOwnProperty.call(o,k);
+const TH = {
+  // 집계·진단 (출발값, 저장소 근거 없음)
+  window: 4,             // 진단에 쓰는 '기록 있는 주' 수
+  minAgeDays: 28,        // 생성·주기 변경 뒤 이 기간은 진단하지 않는다
+  dailyLow: 0.30,        // 매일 항목: 최근 기록 4주 실행률이 이보다 낮으면 '막힘'
+  weeklyMaxHits: 0,      // 매주 항목: 기록 4주 동안 이 횟수 이하면 '막힘'
+  monthlyZeroMonths: 3,  // 매월 항목: 끝난 달 기준 연속 0회
+  onceWeeks: 12,         // 1회 항목: 이 주 수가 지나도 미완이면 '막힘'
+  maxActiveDaily: 8,     // 매일 항목 상한(GUIDE.md: 매일 5~8개). 넘으면 추가는 교체로만
+  overloadDaily: 8, overloadRate: 0.50,       // 과부하: 매일 항목 8개 초과 + 매일 실천율 50% 미만
+  settledWeeks: 8, settledRate: 0.85, settledWeeklyHits: 7,   // '자리 잡음' 배지 (추론: 습관 자동화 기간은 미검증)
+  // 안전 (사다리 문항 기준)
+  ladderFloor: 4,        // 4 이하 2주 연속 (SYSTEM.md 첫 4주 판단 규칙)
+  relDrop: 1.0,          // 직전 4주 평균보다 1.0 이상 낮은 주가 2주 연속 (임의값)
+  trendDrop: 0.5,        // 최근 4주 평균이 그 전 4주보다 0.5 이상 하락 (SYSTEM.md 사다리 ±0.5)
+  // 표시
+  maxDiag: 3, muteAfter: 2, monthlyChangeWarn: 2,
+  // 실험
+  expWeeks: 6, expSkip: 2, expExtend: 2, expMinOpp: 20,
+  // pack
+  packActionsMax: 3, packAddMax: 1, packNotesMax: 5, packItemsMax: 8, holdExpireDays: 60,
+  survivalDays: 56, survivalRate: 0.25,       // 적용 8주 뒤 '최근 기록 4주에 1회 이상' (출발값)
+  // 저장
+  snapsMax: 3, archiveMax: 400, logMax: 200, weeksMax: 160,
+};
+const WISHES = [
+  {name:'아이·손주', th:[3,5]}, {name:'건강', th:[0,1]}, {name:'경제', th:[2]}, {name:'몰입', th:[6,7]}, {name:'바탕 · 관계', th:[4]}
+];
+
+// ---------- 날짜 ----------
+const pad = n => (n<10?'0':'')+n;
+function dayKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function monthKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+function quarterKey(d){ return d.getFullYear()+'-Q'+(Math.floor(d.getMonth()/3)+1); }
+function weekKey(d){
+  const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(x.getUTCFullYear(),0,1));
+  return x.getUTCFullYear()+'-W'+pad(Math.ceil((((x - y0)/86400000) + 1)/7));
+}
+function parseDay(k){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k||''); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function addDays(d, n){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; }
+function monday(d){ return addDays(d, -((d.getDay()+6)%7)); }
+function weekStart(wk){ const m = /^(\d{4})-W(\d{2})$/.exec(wk||''); return m ? addDays(monday(new Date(+m[1], 0, 4)), (+m[2]-1)*7) : null; }
+function weekDays(wk){ const s = weekStart(wk), out = []; for(let i=0;i<7;i++) out.push(dayKey(addDays(s,i))); return out; }
+function weekDiff(a, b){ const x = weekStart(a), y = weekStart(b); return (x && y) ? Math.round((y - x)/(7*86400000)) : NaN; }
+function daysBetween(a, b){ return Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate()) - new Date(a.getFullYear(),a.getMonth(),a.getDate()))/86400000); }
+function completedWeeks(now, n){ const out = []; let d = addDays(monday(now), -7); for(let i=0;i<n;i++){ out.unshift(weekKey(d)); d = addDays(d,-7); } return out; }
+function completedMonths(now, n){ const out = []; let y = now.getFullYear(), m = now.getMonth(); for(let i=0;i<n;i++){ m--; if(m<0){ m=11; y--; } out.unshift(y+'-'+pad(m+1)); } return out; }
+function firstDayOfKey(k){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(k)) return k;
+  if(/^\d{4}-W\d{2}$/.test(k)){ const s = weekStart(k); return s ? dayKey(s) : null; }
+  if(/^\d{4}-\d{2}$/.test(k)) return k+'-01';
+  return null;
+}
+function stamp(now){ return dayKey(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes()); }
+
+// ---------- 항목 ----------
+let seq = 0;
+function newId(now){ seq++; return 'a'+now.getTime().toString(36)+seq.toString(36)+Math.floor(Math.random()*1296).toString(36); }
+function eachAction(st, fn){ (st.themes||[]).forEach((th,t)=> (th.cells||[]).forEach((c,i)=> (c.actions||[]).forEach((a,ai)=> fn(a,t,i,ai,c,th)))); }
+function findAction(st, id){ let r = null; eachAction(st, (a,t,i,ai) => { if(!r && a.id === id) r = {a,t,i,ai}; }); return r; }
+function archiveOf(st){ return (st.evo && Array.isArray(st.evo.archive)) ? st.evo.archive : []; }
+function inPause(p, ws, we){ return !!(p && p.from && p.from <= we && (!p.until || p.until >= ws)); }
+function paused(a, today){ return inPause(a.hold, today, today); }
+function activeIn(a, ws, we){
+  if(a.at && a.at > we) return false;
+  if(a.removedAt && a.removedAt <= ws) return false;
+  return !inPause(a.hold, ws, we);
+}
+function wishOf(t){ for(let w=0; w<WISHES.length; w++) if(WISHES[w].th.indexOf(t) >= 0) return w; return -1; }
+function activeDailyCount(st, today){ let n = 0; eachAction(st, a => { if(a.freq === 'daily' && !paused(a, today)) n++; }); return n; }
+function log(st, now, kind, what, ids){
+  st.evo.log.push({at: stamp(now), kind, what: String(what).slice(0,160), ids: ids||[]});
+  if(st.evo.log.length > TH.logMax) st.evo.log.splice(0, st.evo.log.length - TH.logMax);
+}
+// 삭제 대신 보관: 체크 기록을 지우지 않는다(얼린 주와 실험 기준선이 그대로 남도록)
+function archiveAction(st, t, i, ai, why, now){
+  const c = st.themes[t].cells[i], a = c.actions[ai]; if(!a) return null;
+  const copy = Object.assign({}, a, {removedAt: dayKey(now)});
+  st.evo.archive.push({a: copy, t, i, why: why||''});
+  if(st.evo.archive.length > TH.archiveMax) st.evo.archive.splice(0, st.evo.archive.length - TH.archiveMax);
+  c.actions.splice(ai, 1);
+  return copy;
+}
+// 주기 바꾸기 = 옛 항목 보관 + 같은 문구의 새 항목. 과거 기록이 새 주기로 다시 읽히지 않는다.
+function changeFreq(st, t, i, ai, freq, now){
+  const c = st.themes[t].cells[i], old = c.actions[ai]; if(!old || old.freq === freq || !has(FREQ, freq)) return null;
+  const a = {id: newId(now), text: old.text, freq, done: {}, at: dayKey(now), from: old.id};
+  ['cue','core','pid'].forEach(k => { if(old[k] !== undefined) a[k] = old[k]; });
+  archiveAction(st, t, i, ai, '주기 변경', now);
+  c.actions.splice(ai, 0, a);
+  return a;
+}
+// weeks 가 0 이면 보류 해제. 재개한 날부터 다시 센다(at 을 오늘로).
+function setHold(st, id, weeks, why, now){
+  const f = findAction(st, id); if(!f) return false;
+  if(weeks){ f.a.hold = {from: dayKey(now), until: weeks > 0 ? dayKey(addDays(now, weeks*7)) : null, why: why||''}; }
+  else { delete f.a.hold; f.a.at = dayKey(now); }
+  return true;
+}
+
+// ---------- 상태 보강 ----------
+function defaultEvo(now){ return {since: dayKey(now), lin: 'L'+now.getTime().toString(36)+Math.floor(Math.random()*1296).toString(36), weeks:{}, log:[], decisions:{}, rejectFP:{}, dismiss:{}, mute:{}, archive:[], packs:[], exp:null, expDone:[]}; }
+function validEvo(e){
+  if(e === undefined) return true;
+  if(!e || typeof e !== 'object' || Array.isArray(e)) return false;
+  if(e.since !== undefined && !parseDay(e.since)) return false;
+  for(const k of ['weeks','decisions','rejectFP','dismiss','mute']) if(e[k] !== undefined && (!e[k] || typeof e[k] !== 'object' || Array.isArray(e[k]))) return false;
+  for(const k of ['log','archive','packs','expDone']) if(e[k] !== undefined && !Array.isArray(e[k])) return false;
+  if(e.archive && !e.archive.every(x => x && x.a && typeof x.a.text === 'string' && x.a.done && typeof x.a.done === 'object')) return false;
+  if(e.exp && !(typeof e.exp === 'object' && Array.isArray(e.exp.ids) && typeof e.exp.wk === 'string')) return false;
+  return true;
+}
+// 여러 번 돌려도 결과가 같다. evo 만 깨졌으면 evo 만 새로 만든다.
+function migrateEvo(st, now){
+  if(!validEvo(st.evo)) st.evo = undefined;
+  const e = st.evo = Object.assign(defaultEvo(now), st.evo || {});
+  for(const k of ['weeks','decisions','rejectFP','dismiss','mute']) if(!e[k] || typeof e[k] !== 'object' || Array.isArray(e[k])) e[k] = {};
+  for(const k of ['log','archive','packs','expDone']) if(!Array.isArray(e[k])) e[k] = [];
+  const seen = new Set();
+  eachAction(st, a => {
+    if(!a.id || typeof a.id !== 'string' || seen.has(a.id)) a.id = newId(now);
+    seen.add(a.id);
+    if(!a.at || !parseDay(a.at)){
+      let first = null;
+      Object.keys(a.done||{}).forEach(k => { const f = firstDayOfKey(k); if(f && (!first || f < first)) first = f; });
+      a.at = first || dayKey(now);
+    }
+  });
+  const wk = Object.keys(e.weeks).sort();
+  if(wk.length > TH.weeksMax) wk.slice(0, wk.length - TH.weeksMax).forEach(k => delete e.weeks[k]);
+  return st;
+}
+
+// ---------- 주별 집계: 매일·매주 진행 항목만, 보류·보관·리듬 제외 ----------
+function weekAgg(st, wk, upto){
+  const all = weekDays(wk), days = upto ? all.filter(d => d <= upto) : all;
+  const ws = all[0], we = all[6], tpl3 = st.tpl === 3;
+  const agg = {wk, opp:0, done:0, rec:false, items:{}, theme:{}, wish:{}};
+  const take = (a, t) => {
+    if(!a || !a.done || (a.freq !== 'daily' && a.freq !== 'weekly') || !activeIn(a, ws, we)) return;
+    let o = 0, d = 0;
+    if(a.freq === 'daily'){ for(const k of days){ if(a.at && k < a.at) continue; if(a.removedAt && k >= a.removedAt) continue; o++; if(a.done[k]) d++; } }
+    else if(days.length){ o = 1; if(a.done[wk]) d = 1; }
+    if(!o) return;
+    agg.opp += o; agg.done += d; agg.items[a.id] = [o, d];
+    const th = agg.theme[t] = agg.theme[t] || [0,0]; th[0] += o; th[1] += d;
+    if(tpl3){ const w = wishOf(t); if(w >= 0){ const x = agg.wish[w] = agg.wish[w] || [0,0]; x[0] += o; x[1] += d; } }
+  };
+  eachAction(st, (a,t) => take(a,t));
+  archiveOf(st).forEach(x => take(x.a, x.t));
+  agg.rec = recorded(st, wk, all);
+  return agg;
+}
+// 그 주에 체크·리뷰·행복 체크가 하나라도 있으면 '기록 있음'
+function recorded(st, wk, days){
+  const hit = a => a && a.done && (days.some(k => a.done[k]) || a.done[wk]);
+  let r = false;
+  eachAction(st, a => { if(!r && hit(a)) r = true; });
+  if(!r) r = archiveOf(st).some(x => hit(x.a));
+  const sy = st.system || {};
+  if(!r) r = (sy.rituals||[]).some(hit);
+  if(!r) r = (sy.checkins||[]).some(c => c.week === wk);
+  if(!r) r = (st.reviews||[]).some(x => x.week === wk);
+  return r;
+}
+// 끝난 주를 얼린다. 도입 이전 주는 소급 계산하지 않는다.
+function freezeWeeks(st, now){
+  const e = st.evo; if(!e) return 0;
+  const since = parseDay(e.since) || now, lastSun = addDays(monday(now), -1);
+  let n = 0;
+  for(let d = monday(since); d <= lastSun; d = addDays(d, 7)){
+    const wk = weekKey(d); if(e.weeks[wk]) continue;
+    const a = weekAgg(st, wk, null); a.f = dayKey(now); e.weeks[wk] = a; n++;
+  }
+  return n;
+}
+function sortedWeeks(st){ const w = (st.evo && st.evo.weeks) || {}; return Object.keys(w).sort().map(k => w[k]); }
+function liveWeek(st, now){ return weekAgg(st, weekKey(now), dayKey(now)); }
+function monthTally(st, now){ // 이번 달 매월·1회 항목 n/m
+  const today = dayKey(now), mk = monthKey(now); let n = 0, m = 0;
+  eachAction(st, a => { if(paused(a, today)) return; if(a.freq === 'monthly'){ m++; if(a.done[mk]) n++; } else if(a.freq === 'once'){ m++; if(a.done.once) n++; } });
+  return {n, m};
+}
+function hist(a, weeks){ return weeks.filter(w => w.items[a.id]).map(w => w.items[a.id]); }   // 그 항목이 진행 중이던 주만
+function sum(h, k){ return h.reduce((s,x) => s + x[k], 0); }
+function settled(st, now){ // 기록 있는 8주 85% 이상 → 배지만(제안 없음)
+  const rec = sortedWeeks(st).filter(w => w.rec).slice(-TH.settledWeeks), out = {};
+  if(rec.length < TH.settledWeeks) return out;
+  eachAction(st, a => {
+    if(a.freq !== 'daily' && a.freq !== 'weekly') return;
+    const h = hist(a, rec); if(h.length < TH.settledWeeks) return;
+    const o = sum(h,0), d = sum(h,1);
+    if(a.freq === 'daily' ? (o && d/o >= TH.settledRate) : d >= TH.settledWeeklyHits) out[a.id] = true;
+  });
+  return out;
+}
+
+// ---------- 행복 체크 (빈 문항은 null) ----------
+function num(v){ return (typeof v === 'number' && isFinite(v)) ? v : null; }
+function mean(a){ const v = a.filter(x => x != null); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; }
+function checkinSeries(st){
+  return ((st.system && st.system.checkins) || []).filter(c => c && typeof c.week === 'string' && Array.isArray(c.s) && c.s.length)
+    .slice().sort((a,b) => a.week < b.week ? -1 : 1)
+    .map(c => ({wk: c.week, ladder: num(c.s[0]), rest: mean(c.s.slice(1).map(num)), avg: mean(c.s.map(num))}));
+}
+function safetyCheck(st, now){
+  const s = checkinSeries(st).filter(x => x.ladder != null); if(s.length < 2) return null;
+  const a = s[s.length-1], b = s[s.length-2];
+  if(!(weekDiff(a.wk, weekKey(now)) <= 1)) return null;          // 최근 기록이 2주 안에 있을 때만
+  const consecutive = weekDiff(b.wk, a.wk) === 1;
+  let why = null;
+  if(consecutive && a.ladder <= TH.ladderFloor && b.ladder <= TH.ladderFloor) why = 'floor';
+  if(!why && consecutive){
+    const base = s.filter(x => { const k = weekDiff(x.wk, b.wk); return k >= 1 && k <= 4; });   // 두 주보다 앞선 4주
+    if(base.length >= 3){ const m = mean(base.map(x => x.ladder)); if(a.ladder <= m - TH.relDrop && b.ladder <= m - TH.relDrop) why = 'drop'; }
+  }
+  if(!why){
+    const last4 = s.filter(x => weekDiff(x.wk, weekKey(now)) >= 0 && weekDiff(x.wk, weekKey(now)) <= 3);
+    const prev4 = s.filter(x => weekDiff(x.wk, weekKey(now)) >= 4 && weekDiff(x.wk, weekKey(now)) <= 7);
+    if(last4.length >= 3 && prev4.length >= 3 && mean(last4.map(x=>x.ladder)) <= mean(prev4.map(x=>x.ladder)) - TH.trendDrop) why = 'trend';
+  }
+  if(!why) return null;
+  const text = {floor:'삶의 사다리 점수가 2주 연속 '+TH.ladderFloor+' 이하다.', drop:'삶의 사다리 점수가 2주 연속 평소보다 '+TH.relDrop+'점 이상 낮다.', trend:'최근 4주 삶의 사다리 평균이 그 전 4주보다 '+TH.trendDrop+'점 이상 내려갔다.'}[why];
+  return {key:'safety:'+a.wk, kind:'safety', pri:0, why, title:'이번 달은 더하지 말고 멈춤부터',
+    detail: text+' 이 점수는 선별 검사가 아니다. 새 실천을 더하지 말고 시스템 탭의 "멈추고 싶을 때" 루틴부터 한다. 직접 줄이거나 보류하는 것은 편집창에서 그대로 할 수 있다. 힘들면 정신건강 위기상담 1577-0199, 죽음·자해 생각이 들면 109.'};
+}
+
+// ---------- 진단: 안전 > 다시 시작 > 막힘 > 과부하 > 방치 > 공백, 한 번에 최대 3건 ----------
+function diagnose(st, now, opt){
+  opt = opt || {};
+  const out = [], today = dayKey(now), e = st.evo || defaultEvo(now), mk = monthKey(now);
+  const safety = safetyCheck(st, now);
+  if(safety) return {list:[safety], hidden:0, total:1, safety:true};
+  const last2 = completedWeeks(now, 2);
+  if(last2.every(w => e.weeks[w] && !e.weeks[w].rec))
+    return {list:[{key:'restart', kind:'restart', pri:1, title:'다시 시작: 이번 주는 3개만', detail:'지난 2주는 기록이 없다. 실패가 아니라 쉰 것이다. 기록 없는 주는 실천율과 진단에 쓰지 않는다. 이번 주는 핵심 항목 3개만 체크해 본다.'}], hidden:0, total:1};
+  const rec = sortedWeeks(st).filter(w => w.rec), win = rec.slice(-TH.window), since = e.since || today;
+  const cellName = (t,i) => (st.themes[t].title||'테마')+' › '+(st.themes[t].cells[i].title||'칸');
+  eachAction(st, (a,t,i) => {
+    if(paused(a, today)) return;
+    const ref = {id:a.id, t, i, text:a.text, core:!!a.core, freq:a.freq};
+    const add = d => out.push(Object.assign({key:'blocked:'+a.id, kind:'blocked', pri:2, ref, title:'막힘: '+a.text}, d));
+    if(a.freq === 'daily' || a.freq === 'weekly'){
+      if(daysBetween(parseDay(a.at) || now, now) < TH.minAgeDays) return;
+      const h = hist(a, win); if(h.length < TH.window) return;
+      const o = sum(h,0), d = sum(h,1);
+      if(a.freq === 'daily' && o && d/o < TH.dailyLow) add({detail: cellName(t,i)+' · 기록 있는 최근 '+h.length+'주 동안 '+o+'번 중 '+d+'번 했다.'});
+      if(a.freq === 'weekly' && d <= TH.weeklyMaxHits) add({detail: cellName(t,i)+' · 기록 있는 최근 '+h.length+'주 동안 한 번도 하지 않았다.'});
+    } else if(a.freq === 'monthly'){
+      const ms = completedMonths(now, TH.monthlyZeroMonths), startM = (a.at > since ? a.at : since).slice(0,7);
+      if(ms.every(m => m > startM) && ms.every(m => !a.done[m])) add({detail: cellName(t,i)+' · 지난 '+ms.length+'달 동안 한 번도 체크하지 않았다.'});
+    } else if(a.freq === 'once'){
+      const base = a.at > since ? a.at : since;
+      if(!a.done.once && daysBetween(parseDay(base) || now, now) >= TH.onceWeeks*7) add({title:'미룬 1회 항목: '+a.text, detail: cellName(t,i)+' · '+TH.onceWeeks+'주 넘게 미완이다.'});
+    }
+  });
+  const daily = activeDailyCount(st, today);
+  if(daily > TH.overloadDaily && win.length >= TH.window){
+    let o = 0, d = 0; win.forEach(w => eachAction(st, a => { const v = a.freq === 'daily' && w.items[a.id]; if(v){ o += v[0]; d += v[1]; } }));
+    if(o && d/o < TH.overloadRate) out.push({key:'overload', kind:'overload', pri:3, title:'매일 항목이 너무 많다', detail:'매일 항목 '+daily+'개, 기록 있는 최근 '+win.length+'주 매일 실천율 '+Math.round(d/o*100)+'%. 핵심이 아닌 것 몇 개를 보류하면 남은 것이 산다(매일 5~8개 권장).'});
+  }
+  if(st.tpl === 3 && win.length >= TH.window){
+    WISHES.forEach((w, wi) => {
+      let any = false; eachAction(st, (a,t) => { if(w.th.indexOf(t) >= 0 && (a.freq === 'daily' || a.freq === 'weekly') && !paused(a, today)) any = true; });
+      if(!any) return;
+      const zero = win.every(x => !x.wish || !x.wish[wi] || x.wish[wi][1] === 0) && win.some(x => x.wish && x.wish[wi] && x.wish[wi][0] > 0);
+      if(zero) out.push({key:'neglect:'+wi, kind:'neglect', pri:4, wish:wi, title:'방치된 소망: '+w.name, detail:'기록 있는 최근 '+win.length+'주 동안 이 소망의 매일·매주 항목을 한 번도 하지 않았다. 하나만 남기고 나머지는 보류하거나, 이번 계절은 의도적으로 내려놓는다.'});
+    });
+  }
+  const lw = last2.map(k => e.weeks[k]).filter(Boolean);
+  if(lw.length === 2 && lw.every(w => w.rec) && !(st.reviews||[]).some(r => last2.indexOf(r.week) >= 0) && !((st.system&&st.system.checkins)||[]).some(c => last2.indexOf(c.week) >= 0))
+    out.push({key:'gap:'+last2[1], kind:'gap', pri:5, title:'2주째 리뷰와 행복 체크가 없다', detail:'체크는 하고 있다. 일요일 2분 행복 체크와 3줄 리뷰가 있어야 진단과 실험이 판단할 수 있다.'});
+  const visible = out.filter(d => { const x = e.dismiss[d.key]; return !e.mute[d.key] && !(x && (x.m === mk || (x.until && x.until >= today))); });
+  visible.sort((x,y) => x.pri - y.pri || ((y.ref && y.ref.core) ? 1 : 0) - ((x.ref && x.ref.core) ? 1 : 0));
+  return {list: visible.slice(0, opt.all ? 99 : TH.maxDiag), hidden: Math.max(0, visible.length - TH.maxDiag), total: out.length};
+}
+function dismiss(st, key, now, days){ const d = st.evo.dismiss[key] = st.evo.dismiss[key] || {n:0}; d.n++; d.m = monthKey(now); if(days) d.until = dayKey(addDays(now, days)); return d.n; }
+function monthChanges(st, now){ const mk = monthKey(now); return (st.evo.log||[]).filter(l => l.at.slice(0,7) === mk && (l.kind === 'struct' || l.kind === 'pack' || l.kind === 'restore')).length; }
+
+// ---------- 실험: 한 번에 하나, 행동 지표(대상 항목의 주당 실행 횟수)만 ----------
+function expView(st, now){
+  const x = st.evo && st.evo.exp; if(!x) return null;
+  const weeks = sortedWeeks(st);
+  const metric = w => { let o = 0, d = 0; x.ids.forEach(id => { const v = w.items[id]; if(v){ o += v[0]; d += v[1]; } }); return {o, d}; };
+  const base = weeks.filter(w => w.wk < x.wk && w.rec).slice(-TH.window).map(w => Object.assign({wk:w.wk}, metric(w)));
+  const run = weeks.filter(w => w.wk >= x.wk).map(w => Object.assign({wk:w.wk, n: weekDiff(x.wk, w.wk)+1, rec:w.rec}, metric(w)));
+  const judged = run.filter(r => r.n > TH.expSkip && r.n <= x.weeks && r.rec);
+  const over = weekDiff(x.wk, weekKey(now)) >= x.weeks;
+  const bmax = base.length ? Math.max.apply(null, base.map(b => b.d)) : null;
+  let verdict = '진행 중 — '+Math.min(x.weeks, Math.max(0, weekDiff(x.wk, weekKey(now))))+'/'+x.weeks+'주 지났다. 첫 '+TH.expSkip+'주는 새로움 효과 때문에 비교에서 뺀다.', tone = 'run';
+  if(over){
+    const bo = base.reduce((s,b)=>s+b.o,0), jo = judged.slice(-TH.window).reduce((s,r)=>s+r.o,0);
+    if(base.length < 3 || judged.length < 3 || bo < TH.expMinOpp || jo < TH.expMinOpp){ verdict = '데이터 부족 — 기준선·실험 구간 모두 기록 있는 주 3주 이상, 기회 '+TH.expMinOpp+'번 이상이 필요하다.'; tone = 'none'; }
+    else { const last = judged.slice(-TH.window), above = last.filter(r => r.d > bmax).length;
+      if(above >= 3){ verdict = '방향이 보인다 — 마지막 '+last.length+'주 중 '+above+'주가 기준선 최고 주('+bmax+'번)보다 많았다. 교란이 있을 수 있고 인과는 아니다.'; tone = 'up'; }
+      else { verdict = '판단 유보 — 기준선과 뚜렷이 다르지 않다.'; tone = 'hold'; } }
+  }
+  const regression = base.length >= 3 && base[base.length-1].d === Math.min.apply(null, base.map(b => b.d));
+  const startDay = x.at.slice(0,10), cut = dayKey(addDays(parseDay(startDay), 7));
+  const mixed = (st.evo.log||[]).filter(l => l.at.slice(0,10) >= startDay && (l.kind === 'struct' || l.kind === 'pack' || l.kind === 'restore') && (l.at.slice(0,10) > cut || !(l.ids||[]).some(id => x.ids.indexOf(id) >= 0)));
+  return {x, base, run, judged, over, verdict, tone, regression, bmax, mixed, guard: !!safetyCheck(st, now)};
+}
+function expStart(st, now, o){
+  if(st.evo.exp) return {ok:false, msg:'실험은 한 번에 하나만 한다.'};
+  const ids = (o.ids||[]).filter(id => { const f = findAction(st, id); return f && (f.a.freq === 'daily' || f.a.freq === 'weekly'); });
+  if(!ids.length) return {ok:false, msg:'대상(매일·매주 항목)을 고른다.'};
+  const hypo = String(o.hypo||'').trim().slice(0,120); if(!hypo) return {ok:false, msg:'가설을 한 줄로 적는다.'};
+  st.evo.exp = {id:'x'+now.getTime().toString(36), at: stamp(now), wk: weekKey(now), ids, hypo, weeks: TH.expWeeks, extended: false, event: String(o.event||'').slice(0,120), snap: o.snap || null};
+  log(st, now, 'exp', '실험 시작: '+hypo, ids);
+  return {ok:true};
+}
+function expExtend(st, now){ const x = st.evo.exp; if(!x || x.extended) return false; x.weeks += TH.expExtend; x.extended = true; log(st, now, 'exp', '실험 '+TH.expExtend+'주 연장', x.ids); return true; }
+function expEnd(st, now, decision, view){
+  const x = st.evo.exp; if(!x) return;
+  st.evo.expDone.push({id:x.id, at:x.at, end: stamp(now), hypo:x.hypo, ids:x.ids, weeks:x.weeks, event:x.event, decision, verdict: view ? view.verdict : '', mixed: view ? view.mixed.length : 0});
+  if(st.evo.expDone.length > 30) st.evo.expDone.shift();
+  st.evo.exp = null;
+  log(st, now, 'exp', '실험 종료('+decision+'): '+x.hypo, x.ids);
+}
+
+// ---------- 개선안 pack ----------
+const PACK_TYPES = {'add-action':'실천 추가', 'replace-action':'실천 바꾸기', 'note-append':'메모 덧붙이기', 'note-replace':'메모 정정'};
+const ACTION_TYPES = ['add-action', 'replace-action'];
+const VERIFY = ['원문 확인', '부분 확인', '접근 불가'];
+const BAD = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
+const PERSONAL = /(내|나의|사용자의?|당신의?)\s*(실천율|체크율|행복\s*점수|사다리)|(실천율|체크율|행복\s*점수|사다리\s*점수)\s*(이|가|은|는|:)?\s*\d|\d+\s*주\s*(연속\s*|째\s*)?0\s*%/;
+function isHttps(u){ if(typeof u !== 'string' || u.length > 300) return false; try{ return new URL(u).protocol === 'https:'; }catch(e){ return false; } }
+function vs(v, max, name, errs, req){
+  if(v === undefined || v === null || v === ''){ if(req) errs.push(name+' 없음'); return ''; }
+  if(typeof v !== 'string'){ errs.push(name+': 문자열이 아니다'); return ''; }
+  if(v.length > max) errs.push(name+': '+max+'자 초과');
+  if(BAD.test(v)) errs.push(name+': 제어·방향 문자');
+  return v;
+}
+function vint(v, lo, hi){ return Number.isInteger(v) && v >= lo && v <= hi; }
+// 페이지 가져오기와 저장소 검사가 똑같이 쓴다. 하나라도 어기면 pack 전체를 거절한다. 허용 필드만으로 새 객체를 만든다.
+function validatePack(p, opt){
+  opt = opt || {};
+  const errs = [];
+  if(!p || typeof p !== 'object' || Array.isArray(p)) return {ok:false, errors:['pack 객체가 아니다']};
+  if(p.kind !== 'mandalart-pack') errs.push(p.kind === 'mandalart-request' ? '개선 요청 파일이다(pack 이 아니다)' : (p.themes ? '만다라트 백업 파일이다(백업 가져오기로 연다)' : 'kind 는 mandalart-pack 이어야 한다'));
+  if(p.schema !== 1) errs.push('schema 는 1 이어야 한다');
+  const id = vs(p.id, 40, 'id', errs, true); if(id && !/^[a-z0-9][a-z0-9._-]{2,39}$/.test(id)) errs.push('id 형식(영소문자·숫자·.-_)');
+  const out = {kind:'mandalart-pack', schema:1, id, title: vs(p.title, 80, 'title', errs, true), date: vs(p.date, 10, 'date', errs, true), personal: p.personal === true, cycle: vs(p.cycle, 40, 'cycle', errs, false), items: []};
+  if(out.date && !parseDay(out.date)) errs.push('date 형식(YYYY-MM-DD)');
+  if(opt.repo && out.personal) errs.push('개인화 pack(personal:true)은 저장소에 커밋하지 않는다');
+  const items = Array.isArray(p.items) ? p.items : [];
+  if(!items.length) errs.push('items 없음');
+  if(items.length > TH.packItemsMax) errs.push('제안은 모두 '+TH.packItemsMax+'건 이하');
+  const nAct = items.filter(it => it && ACTION_TYPES.indexOf(it.type) >= 0).length, nAdd = items.filter(it => it && it.type === 'add-action').length;
+  if(nAct > TH.packActionsMax) errs.push('행동 변경(add/replace)은 '+TH.packActionsMax+'건 이하');
+  if(nAdd > TH.packAddMax) errs.push('실천 추가(add-action)는 '+TH.packAddMax+'건 이하');
+  if(items.length - nAct > TH.packNotesMax) errs.push('메모 정정·덧붙이기는 '+TH.packNotesMax+'건 이하');
+  const ids = new Set();
+  items.slice(0, TH.packItemsMax + 2).forEach((it, n) => {
+    const e = [], tag = '제안 '+(n+1);
+    if(!it || typeof it !== 'object' || Array.isArray(it)){ errs.push(tag+': 객체가 아니다'); return; }
+    const q = {id: vs(it.id, 20, 'id', e, true), type: it.type};
+    if(q.id && !/^[a-z0-9_-]{1,20}$/.test(q.id)) e.push('id 형식');
+    if(ids.has(q.id)) e.push('id 중복'); ids.add(q.id);
+    if(!has(PACK_TYPES, it.type)) e.push('type 은 '+Object.keys(PACK_TYPES).join('/')+' 중 하나');
+    const tg = (it.target && typeof it.target === 'object') ? it.target : {};
+    if(!vint(tg.t, 0, 7) || !vint(tg.i, 0, 7)) e.push('target.t·i 는 0~7 정수');
+    q.target = {t: tg.t, i: tg.i, expect: vs(tg.expect, 14, 'target.expect', e, true)};
+    q.why = vs(it.why, 160, 'why', e, true);
+    q.ev = it.ev; if(['s','m','w'].indexOf(it.ev) < 0) e.push('ev 는 s/m/w');
+    q.verify = it.verify; if(VERIFY.indexOf(it.verify) < 0) e.push('verify 는 '+VERIFY.join('/')+' (반박된 제안은 싣지 않는다)');
+    if(it.verify === '접근 불가' && it.ev === 's') e.push('원문에 접근하지 못한 근거는 강(s)으로 표시할 수 없다');
+    if(!Array.isArray(it.src) || !it.src.length || it.src.length > 3 || !it.src.every(isHttps)) e.push('src 는 https 주소 1~3개');
+    q.src = Array.isArray(it.src) ? it.src.filter(isHttps).slice(0,3) : [];
+    const act = o => { const a = (o && typeof o === 'object') ? o : {}; const r = {text: vs(a.text, 60, 'action.text', e, true), freq: a.freq}; if(!has(FREQ, a.freq)) e.push('action.freq 는 '+Object.keys(FREQ).join('/')); return r; };
+    if(it.type === 'add-action'){
+      q.action = act(it.action);
+      q.minutes = it.minutes; if(!vint(it.minutes, 1, 600)) e.push('minutes(주당 소요 분) 1~600 정수 필수');
+      q.swapHint = vs(it.swapHint, 60, 'swapHint(대신 보류할 항목 안내)', e, true);
+      if(it.ev === 'w') e.push('근거 약(w)은 실천 추가로 낼 수 없다');
+      if(it.verify === '접근 불가') e.push('원문에 접근하지 못한 근거로는 실천을 추가하지 않는다');
+      q.cue = vs(it.cue, 60, 'cue', e, false);
+    } else if(it.type === 'replace-action'){
+      const f = (it.find && typeof it.find === 'object') ? it.find : {};
+      q.find = {text: vs(f.text, 60, 'find.text', e, true), id: vs(f.id, 40, 'find.id', e, false)};
+      q.action = act(it.action);
+    } else if(it.type === 'note-append'){
+      q.text = vs(it.text, 300, 'text', e, true);
+    } else if(it.type === 'note-replace'){
+      q.find = vs(it.find, 300, 'find', e, true); q.text = vs(it.text, 300, 'text', e, true);
+    }
+    if(opt.repo){
+      const blob = [q.why, q.text, q.find && (q.find.text || q.find), q.action && q.action.text, q.swapHint, out.title].filter(x => typeof x === 'string').join(' ');
+      if(PERSONAL.test(blob)) e.push('개인 사용 데이터로 보이는 문구(실천율·행복 점수 수치)는 저장소 pack 에 쓰지 않는다');
+    }
+    e.forEach(m => errs.push(tag+' '+m));
+    out.items.push(q);
+  });
+  return {ok: !errs.length, errors: errs, pack: errs.length ? null : out};
+}
+function hashItem(q){ const s = JSON.stringify(q); let h = 5381; for(let k=0; k<s.length; k++) h = ((h*33) ^ s.charCodeAt(k)) >>> 0; return h.toString(36); }
+function normText(x){ return String(x||'').replace(/\s+/g,'').toLowerCase(); }
+function fingerprint(q){ return q.type+'|'+q.target.t+'|'+q.target.i+'|'+normText((q.action && q.action.text) || q.text || (q.find && (q.find.text || q.find))); }
+// 받은함: 결정 없음·보류 만료·내용 바뀜이면 다시 묻는다. 같은 지문을 거절한 적이 있으면 숨긴다.
+function itemStatus(st, pack, q, now){
+  const e = st.evo, d = e.decisions[pack.id+'/'+q.id], h = hashItem(q);
+  if(d && d.h === h){
+    if(d.d === 'hold' && daysBetween(parseDay(d.at) || now, now) >= TH.holdExpireDays) return {open:true, note:'나중에로 미룬 지 '+TH.holdExpireDays+'일이 지나 다시 묻는다.'};
+    return {open:false, d};
+  }
+  if(!d && e.rejectFP && e.rejectFP[fingerprint(q)]) return {open:false, dup:true};
+  return {open:true, note: d ? '이전에 결정한 뒤 내용이 바뀐 제안이다.' : ''};
+}
+function decide(st, pack, q, d, why, now, made){
+  const key = pack.id+'/'+q.id;
+  st.evo.decisions[key] = {d, why: why||'', at: dayKey(now), h: hashItem(q), fp: fingerprint(q), ids: made||[], personal: !!pack.personal};
+  if(d === 'reject') st.evo.rejectFP[fingerprint(q)] = true;
+  log(st, now, 'decide', ({apply:'적용', hold:'나중에', reject:'거절'})[d]+' · '+key+(why ? ' · '+why : ''), made||[]);
+}
+// draft 를 직접 바꾼다. 사용자 선택이 필요하면 need 를 돌려주고 아무것도 바꾸지 않는다.
+function applyItem(st, pack, q, now, o){
+  o = o || {};
+  const t = o.target ? o.target.t : q.target.t, i = o.target ? o.target.i : q.target.i;
+  const th = st.themes[t], c = th && th.cells[i];
+  if(!c) return {ok:false, need:'pick', msg:'대상 칸이 없다.'};
+  if(!o.target && c.title !== q.target.expect) return {ok:false, need:'pick', msg:'칸 이름이 "'+q.target.expect+'"에서 "'+c.title+'"(으)로 바뀌어 있다. 적용할 칸을 고른다.'};
+  const today = dayKey(now), tag = pack.id+'/'+q.id, made = [];
+  if(q.type === 'add-action'){
+    if(c.actions.some(a => a.pid === 'pack:'+tag)) return {ok:false, msg:'이미 적용한 제안이다.'};
+    if(q.action.freq === 'daily' && activeDailyCount(st, today) >= TH.maxActiveDaily && !o.swapId)
+      return {ok:false, need:'swap', msg:'매일 항목이 이미 '+TH.maxActiveDaily+'개 이상이다. 대신 보류할 항목 하나를 고른다. 안내: '+q.swapHint};
+    if(o.swapId){ const f = findAction(st, o.swapId); if(!f) return {ok:false, need:'swap', msg:'보류할 항목을 찾지 못했다.'}; f.a.hold = {from: today, until: null, why:'개선안 '+tag+'와 교체'}; made.push(f.a.id); }
+    const a = {id: newId(now), text: q.action.text, freq: q.action.freq, done:{}, at: today, pid: 'pack:'+tag};
+    if(q.cue) a.cue = q.cue;
+    c.actions.push(a); made.unshift(a.id);
+  } else if(q.type === 'replace-action'){
+    let ai = -1;
+    if(o.findId) ai = c.actions.findIndex(a => a.id === o.findId);
+    else ai = c.actions.findIndex(a => (q.find.id && a.id === q.find.id) || a.text === q.find.text);
+    if(ai < 0) return {ok:false, need:'find', msg:'바꿀 실천 "'+q.find.text+'"을(를) 이 칸에서 찾지 못했다(문구가 바뀐 것 같다). 바꿀 항목을 고른다.', t, i};
+    const old = c.actions[ai];
+    const a = {id: newId(now), text: q.action.text, freq: q.action.freq, done:{}, at: today, pid: 'pack:'+tag, from: old.id};
+    if(old.core) a.core = true; if(old.cue) a.cue = old.cue;
+    archiveAction(st, t, i, ai, '개선안 '+tag+'로 교체', now);
+    c.actions.splice(ai, 0, a); made.push(a.id, old.id);
+  } else if(q.type === 'note-append'){
+    const line = q.text+' [개선안 '+pack.id+']';
+    if((c.note||'').indexOf(line) >= 0) return {ok:false, msg:'이미 덧붙인 메모다.'};
+    c.note = (c.note ? c.note.replace(/\s+$/,'') + '\n' : '') + line;
+  } else if(q.type === 'note-replace'){
+    if(!c.note || c.note.indexOf(q.find) < 0) return {ok:false, need:'manual', msg:'메모에서 고칠 문장을 찾지 못했다(직접 고친 것으로 보인다). 편집창에서 직접 고친다.', t, i};
+    c.note = c.note.replace(q.find, q.text);
+  }
+  log(st, now, 'pack', PACK_TYPES[q.type]+' · '+(th.title||'')+' › '+(c.title||'')+' · '+tag, made);
+  return {ok:true, made};
+}
+// 제안 품질은 페이지가 계산하고 AI 는 읽기만 한다(자기 채점 방지).
+function quality(st, now){
+  const today = dayKey(now), rec = sortedWeeks(st).filter(w => w.rec).slice(-TH.window);
+  let apply=0, hold=0, reject=0, expired=0, due=0, alive=0;
+  Object.keys(st.evo.decisions).forEach(k => {
+    const d = st.evo.decisions[k];
+    if(d.d === 'apply'){
+      apply++;
+      const id = d.ids && d.ids[0];
+      if(id && daysBetween(parseDay(d.at) || now, now) >= TH.survivalDays){
+        due++; const f = findAction(st, id);
+        if(f && !paused(f.a, today)){
+          if(f.a.freq === 'daily' || f.a.freq === 'weekly'){ const h = hist(f.a, rec), o = sum(h,0), dd = sum(h,1); if(o && dd/o >= TH.survivalRate) alive++; }
+          else alive++;
+        }
+      }
+    } else if(d.d === 'hold'){ if(daysBetween(parseDay(d.at) || now, now) >= TH.holdExpireDays) expired++; else hold++; }
+    else if(d.d === 'reject') reject++;
+  });
+  const denom = apply + reject + expired;
+  return {apply, hold, reject, expired, acceptRate: denom ? apply/denom : null, survivalDue: due, survivalAlive: alive, survivalRate: due ? alive/due : null};
+}
+const WHY_CODE = {'지금 시기 아님':'T', '이미 하고 있음':'D', '근거가 약해 보임':'W', '관심 없음':'N'};
+// 자유서술 없이 결정만 담은 한 줄. 채팅에 붙여 넣어 사이클에 넘긴다.
+function decisionCode(st, now){
+  const parts = Object.keys(st.evo.decisions).sort().map(k => { const d = st.evo.decisions[k]; return k+'='+({apply:'A', hold:'H', reject:'R'})[d.d]+(d.d === 'reject' ? (WHY_CODE[d.why] || '-') : ''); });
+  const q = quality(st, now), pct = v => v == null ? '-' : Math.round(v*100);
+  return 'MDL1 '+dayKey(now)+' accept='+pct(q.acceptRate)+' survive8w='+pct(q.survivalRate)+'('+q.survivalAlive+'/'+q.survivalDue+') '+(parts.join(';') || '결정없음');
+}
+
+// ---------- 구조 스냅샷: 기록(done·리뷰·행복 체크·원장·결정)은 담지 않는다 ----------
+function pickA(a){ const r = {id:a.id, text:a.text, freq:a.freq, at:a.at}; ['cue','core','hold','pid','from'].forEach(k => { if(a[k] !== undefined) r[k] = a[k]; }); return r; }
+function structureOf(st){
+  return {goal: st.goal, themes: st.themes.map(th => ({title:th.title, note:th.note||'', cells: th.cells.map(c => ({title:c.title, note:c.note||'', status:c.status||'todo', actions: c.actions.map(pickA)}))})),
+    principles: ((st.system && st.system.principles) || []).slice(), rituals: ((st.system && st.system.rituals) || []).map(r => ({text:r.text, freq:r.freq}))};
+}
+function snapshot(st, why, now){ return {at: stamp(now), why: String(why||'').slice(0,80), lin: st.evo ? st.evo.lin : '', s: structureOf(st)}; }
+function restore(st, snap, now){
+  const today = dayKey(now), cur = {}, keep = new Set();
+  archiveOf(st).forEach(x => { cur[x.a.id] = x.a; });
+  eachAction(st, a => { cur[a.id] = a; });
+  const themes = snap.s.themes.map(th => ({title:th.title, note:th.note, cells: th.cells.map(c => ({title:c.title, note:c.note, status:c.status, actions: c.actions.map(sa => {
+    keep.add(sa.id); const x = cur[sa.id]; return Object.assign({}, sa, {done: x ? x.done : {}}); })}))}));
+  eachAction(st, (a,t,i) => { if(!keep.has(a.id)) st.evo.archive.push({a: Object.assign({}, a, {removedAt: today}), t, i, why:'되돌리기'}); });
+  st.evo.archive = st.evo.archive.filter(x => !keep.has(x.a.id));
+  st.themes = themes; st.goal = snap.s.goal;
+  const rd = {}; ((st.system.rituals) || []).forEach(r => { rd[r.text+'|'+r.freq] = r.done; });
+  st.system.rituals = snap.s.rituals.map(r => ({text:r.text, freq:r.freq, done: rd[r.text+'|'+r.freq] || {}}));
+  st.system.principles = snap.s.principles.slice();
+  log(st, now, 'restore', '되돌리기: '+snap.at+' '+snap.why, []);
+  return st;
+}
+
+// ---------- AI 개선 요청 (개인 기록: 저장소에 커밋하지 않는다) ----------
+function buildRequest(st, now, opt){
+  opt = opt || {};
+  const today = dayKey(now), weeks = sortedWeeks(st), rec = weeks.filter(w => w.rec).slice(-TH.window), set = settled(st, now);
+  const items = [];
+  eachAction(st, (a,t,i,ai,c,th) => {
+    const h = (a.freq === 'daily' || a.freq === 'weekly') ? hist(a, rec) : null;
+    items.push({id: a.id, t, i, theme: th.title, cell: c.title, text: a.text, freq: a.freq, state: paused(a, today) ? '보류' : '진행', core: !!a.core, settled: !!set[a.id], ageDays: daysBetween(parseDay(a.at) || now, now),
+      last4: h ? {weeks: h.length, opp: sum(h,0), done: sum(h,1)} : null, monthDone: a.freq === 'monthly' ? !!a.done[monthKey(now)] : undefined, onceDone: a.freq === 'once' ? !!a.done.once : undefined, pid: a.pid || null, cue: a.cue || null});
+  });
+  const decisions = Object.keys(st.evo.decisions).map(k => { const d = st.evo.decisions[k]; let alive = null;
+    if(d.d === 'apply' && d.ids && d.ids[0]){ const f = findAction(st, d.ids[0]); alive = !!(f && !paused(f.a, today)); }
+    return {key: k, decision: d.d, reason: WHY_CODE[d.why] ? d.why : (d.why ? '기타' : ''), at: d.at, stillActive: alive}; });
+  const req = {
+    kind: 'mandalart-request', schema: 1, generated: today,
+    privacy: '개인 기록이다. 공개 저장소에 커밋하거나 붙여 넣지 않는다. 이 파일로 만든 개선안 pack 은 personal:true 로 채팅에서만 전달한다.',
+    goal: st.goal, tpl: st.tpl || null, since: st.evo.since,
+    themes: st.themes.map(th => ({title: th.title, cells: th.cells.map(c => c.title)})),
+    items,
+    weeks: weeks.slice(-12).map(w => ({wk: w.wk, recorded: w.rec, opp: w.opp, done: w.done, wish: st.tpl === 3 ? WISHES.map((x,wi) => ({wish:x.name, opp:(w.wish[wi]||[0,0])[0], done:(w.wish[wi]||[0,0])[1]})) : undefined})),
+    happiness: checkinSeries(st).slice(-12).map(x => ({wk: x.wk, ladder: x.ladder, rest: x.rest == null ? null : Math.round(x.rest*10)/10})),
+    diagnostics: diagnose(st, now, {all:true}).list.map(d => ({kind: d.kind, title: d.title, detail: d.detail})),
+    decisions, quality: quality(st, now), decisionCode: decisionCode(st, now),
+    experiment: st.evo.exp ? {hypo: st.evo.exp.hypo, start: st.evo.exp.at, weeks: st.evo.exp.weeks} : null,
+    experimentsDone: st.evo.expDone.map(x => ({hypo: x.hypo, decision: x.decision, verdict: x.verdict, mixed: x.mixed})),
+    structureChangesThisMonth: monthChanges(st, now),
+    thresholds: TH,
+  };
+  if(opt.notes) req.notes = st.themes.map(th => ({title: th.title, note: th.note, cells: th.cells.map(c => ({title: c.title, note: c.note}))}));
+  if(opt.reviews) req.reviews = (st.reviews||[]).slice(-8);
+  if(opt.checkinNotes) req.checkinNotes = ((st.system && st.system.checkins) || []).slice(-8).map(c => ({wk: c.week, note: c.note || ''}));
+  return req;
+}
+
+root.MDL = {FREQ, RFREQ, TH, WISHES, PACK_TYPES, VERIFY, WHY_CODE, has, dayKey, monthKey, weekKey, quarterKey, parseDay, addDays, monday, weekStart, weekDays, weekDiff, daysBetween, completedWeeks, completedMonths, stamp,
+  newId, eachAction, findAction, paused, inPause, activeIn, wishOf, activeDailyCount, archiveAction, changeFreq, setHold, log, defaultEvo, validEvo, migrateEvo,
+  weekAgg, freezeWeeks, sortedWeeks, liveWeek, monthTally, settled, checkinSeries, safetyCheck, diagnose, dismiss, monthChanges,
+  expView, expStart, expExtend, expEnd, validatePack, hashItem, fingerprint, itemStatus, decide, applyItem, quality, decisionCode,
+  structureOf, snapshot, restore, buildRequest, isHttps};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>
 (function(){
   'use strict';
   const KEY = 'mandalart.v2';
+  const M = window.MDL;
+  const SNAPKEY = KEY+'.snaps', REVKEY = KEY+'.rev';
+  function clock(){ return window.__MDL_NOW ? new Date(window.__MDL_NOW) : new Date(); }   // 테스트가 시계를 주입한다
   const POS = [0,1,2,3,5,6,7,8]; // 3x3 블록 안에서 가운데(4)를 뺀 8칸 순서
   const FREQ = {daily:'매일', weekly:'매주', monthly:'매월', once:'1회'};
 
@@ -608,6 +1257,10 @@
     ],
     reviews: []
   };
+  // 템플릿 항목에는 고정 id(개선안이 정확히 가리키도록)와 핵심 표시를 둔다
+  const CORE_TEXT = ['23:30 전 취침, 7시간 확보', '주 3회 근력 운동', '술자리 주 1회 이하, 표준잔 2잔 이하 · 담배는 0', '하루 10분 대화(폰 없이)'];
+  TEMPLATE.themes.forEach((th,t)=>th.cells.forEach((c,i)=>c.actions.forEach((a,ai)=>{ a.id='T'+t+'-'+i+'-'+ai; if(CORE_TEXT.indexOf(a.text)>=0) a.core=true; })));
+  function newAct(text, freq){ const now = clock(); return Object.assign(A(text, freq), {id: M.newId(now), at: M.dayKey(now)}); }
 
   // ---------- 시스템 지식 (조사 결과 요약) ----------
   const RFREQ = {daily:'매일', weekly:'매주', monthly:'매월', quarterly:'분기', yearly:'연간'};
@@ -757,7 +1410,7 @@ KNOWLEDGE.practices = [
   /*KNOWLEDGE_END*/
   const V3_REMAP = {0:{5:6}, 2:{3:2}, 3:{4:5}, 4:{3:4}, 6:{1:0}, 7:{5:4}};   // v3에서 합친 칸으로 실천 제안을 옮긴다
   KNOWLEDGE.practices.forEach((list,t)=> list.forEach(pr=>{ const m=V3_REMAP[t]; if(!pr.v3 && m && m[pr.cell]!==undefined) pr.cell=m[pr.cell]; }));
-  const WISHES = [ {name:'아이·손주', th:[3,5]}, {name:'건강', th:[0,1]}, {name:'경제', th:[2,7]}, {name:'몰입', th:[6,7]}, {name:'바탕 · 관계', th:[4]} ];
+  const VIEWS = ['board','today','review','grow','system'];   // 탭 목록(인쇄 CSS 의 숨김 목록과 같이 고친다)
 
   function defaultSystem(){
     return {
@@ -775,25 +1428,41 @@ KNOWLEDGE.practices = [
     d.system.checkins.forEach(c => { if(c && typeof c.week==='string' && Array.isArray(c.s)) byWeek.set(c.week, c); });
     d.system.checkins = [...byWeek.values()].sort((a,b)=> a.week<b.week?-1:1);
     if(!Array.isArray(d.reviews)) d.reviews = [];
+    M.migrateEvo(d, clock());
     return d;
   }
 
   // ---------- 상태 ----------
+  let recoveryRaw = null;   // 읽지 못한 저장본: 덮어쓰지 않고 복구 모드로 둔다
   let state = load();
-  let ui = {view:'board', mode: (window.innerWidth < 720 ? 'focus' : 'full'), focus:'center', sel:null};
+  let rev = readRev();
+  let ui = {view:'board', mode: (window.innerWidth < 720 ? 'focus' : 'full'), focus:'center', sel:null, packs:{remote:[], status:'idle', errors:[]}, gsel:{}, askOpts:{notes:false, reviews:false, checkinNotes:false}, copy:null};
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
   function load(){
-    try{
-      const raw = localStorage.getItem(KEY);
-      if(raw){
+    let raw = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){}
+    if(raw){
+      try{
         const d = JSON.parse(raw);
-        if(validCore(d)){ if(!validSystem(d.system)){ localStorage.setItem(KEY+'.bak', raw); d.system = undefined; } return migrate(d); }
-        localStorage.setItem(KEY+'.bak', raw);
-      }
-    }catch(e){}
+        if(validCore(d)){
+          if(!validSystem(d.system)){ backupRaw(raw); d.system = undefined; }
+          if(!M.validEvo(d.evo)){ backupRaw(raw); d.evo = undefined; }
+          return migrate(d);
+        }
+      }catch(e){}
+      recoveryRaw = raw;
+    }
     return migrate(clone(TEMPLATE));
   }
+  function backupRaw(raw){   // 날짜가 붙은 키로 최근 3개
+    try{
+      localStorage.setItem(KEY+'.bak-'+M.dayKey(clock()), raw);
+      const ks = []; for(let n=0; n<localStorage.length; n++){ const k = localStorage.key(n); if(k && k.indexOf(KEY+'.bak-') === 0) ks.push(k); }
+      ks.sort(); while(ks.length > 3) localStorage.removeItem(ks.shift());
+    }catch(e){}
+  }
+  function readRev(){ try{ return +(localStorage.getItem(REVKEY) || 0) || 0; }catch(e){ return 0; } }
   function validSystem(sy){
     if(sy===undefined) return true;
     if(!sy || typeof sy!=='object') return false;
@@ -811,27 +1480,68 @@ KNOWLEDGE.practices = [
           c.actions.every(a => a && typeof a.text==='string' && Object.prototype.hasOwnProperty.call(FREQ, a.freq) && a.done && typeof a.done==='object')));
   }
   let saveTimer=null;
+  // 'ok' | 'stale'(다른 탭이 먼저 저장해서 다시 불러옴) | 'fail'
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); setSaved('저장됨 '+fmtTime(new Date())); }
-    catch(e){ setSaved('저장 실패: 브라우저 저장 공간을 확인'); }
+    if(recoveryRaw !== null){ setSaved('복구 모드: 저장하지 않음'); return 'fail'; }
+    try{
+      const r = readRev();
+      if(r !== rev){ reloadFromStorage('다른 탭에서 바뀐 내용을 불러왔다. 방금 한 입력은 다시 해 달라.'); return 'stale'; }
+      localStorage.setItem(KEY, JSON.stringify(state)); rev = r + 1; localStorage.setItem(REVKEY, String(rev));
+      setSaved('저장됨 '+fmtTime(clock())); return 'ok';
+    }catch(e){ setSaved('저장 실패: 브라우저 저장 공간을 확인'); toast('저장하지 못했다. 저장 공간을 확인하고 JSON 백업을 받아 둔다.'); return 'fail'; }
+  }
+  function reloadFromStorage(msg){
+    if(panel.classList.contains('open')){ panel.classList.remove('open'); scrim.classList.remove('on'); panel.inert = true; ui.sel = null; }
+    state = load(); rev = readRev();
+    if(recoveryRaw === null && M.freezeWeeks(state, clock())) save();
+    render(); if(msg) toast(msg);
+  }
+  // ---------- 구조 스냅샷과 단일 변경 경로 ----------
+  function readSnaps(){ try{ const a = JSON.parse(localStorage.getItem(SNAPKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.s && Array.isArray(x.s.themes)) : []; }catch(e){ return []; } }
+  function writeSnap(why){
+    const snaps = readSnaps(); snaps.push(M.snapshot(state, why, clock()));
+    while(snaps.length > M.TH.snapsMax) snaps.shift();
+    try{ localStorage.setItem(SNAPKEY, JSON.stringify(snaps)); return true; }
+    catch(e){ try{ localStorage.setItem(SNAPKEY, JSON.stringify(snaps.slice(-1))); return true; }catch(e2){ return false; } }
+  }
+  // 구조를 바꾸는 동작은 모두 여기를 거친다: 복제 → 변경 → 검증 → 스냅샷 → 교체 → 저장 확인 → 렌더. 실패하면 아무것도 바뀌지 않는다.
+  function commit(why, mutate, opt){
+    opt = opt || {};
+    if(recoveryRaw !== null){ toast('복구 모드에서는 바꾸지 않는다. 위 안내를 먼저 처리한다.'); return {ok:false}; }
+    const draft = clone(state);
+    let r;
+    try{ r = mutate(draft); }catch(e){ toast('적용하지 못했다: '+e.message); return {ok:false, msg:e.message}; }
+    if(r && r.ok === false) return r;
+    if(!valid(draft)){ toast('결과가 올바르지 않아 적용하지 않았다.'); return {ok:false}; }
+    if(opt.snap !== false && !writeSnap(why)){ toast('저장 공간이 부족해 되돌리기 지점을 만들지 못했다. JSON 백업을 받고 다시 한다.'); return {ok:false}; }
+    const prev = state;
+    if(panel.classList.contains('open')) closePanel();
+    state = draft;
+    const sv = save();
+    if(sv === 'fail'){ state = prev; render(); return {ok:false}; }
+    if(sv === 'stale') return {ok:false};
+    render();
+    return r || {ok:true};
+  }
+  let toastTimer = null;
+  function toast(msg){ const t = document.getElementById('toast'); if(!t) return; t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4500); }
+  function download(name, text){
+    const blob = new Blob([text], {type:'application/json'});
+    const a = el('a',{href:URL.createObjectURL(blob), download:name});
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function copyText(text, msg){
+    const done = () => { ui.copy = null; toast(msg); };
+    const fail = () => { ui.copy = text; toast('복사하지 못했다. 아래 칸에서 직접 복사한다.'); renderGrow(); };
+    try{ navigator.clipboard.writeText(text).then(done, fail); }catch(e){ fail(); }
   }
   function setSaved(t){ document.getElementById('saved-label').textContent = t; }
   function fmtTime(d){ return d.toTimeString().slice(0,5); }
 
   // ---------- 날짜 ----------
-  function pad(n){ return (n<10?'0':'')+n; }
-  function dayKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-  function monthKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1); }
-  function weekKey(d){ // ISO 주 (월요일 시작)
-    const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-    const day = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - day);
-    const y0 = new Date(Date.UTC(x.getUTCFullYear(),0,1));
-    const w = Math.ceil((((x - y0)/86400000) + 1)/7);
-    return x.getUTCFullYear()+'-W'+pad(w);
-  }
-  function quarterKey(d){ return d.getFullYear()+'-Q'+(Math.floor(d.getMonth()/3)+1); }
+  const {dayKey, monthKey, weekKey, quarterKey} = M;
   function keyFor(freq, d){
-    d = d || new Date();
+    d = d || clock();
     if(freq==='daily') return dayKey(d);
     if(freq==='weekly') return weekKey(d);
     if(freq==='monthly') return monthKey(d);
@@ -839,11 +1549,10 @@ KNOWLEDGE.practices = [
     if(freq==='yearly') return String(d.getFullYear());
     return 'once';
   }
-  function streak(action){ // 매일 항목의 연속 일수
+  function last28(action){ // 최근 28일 중 실행한 날 수 (연속 일수는 하루 빠지면 0이 되어 포기를 부추기기 쉽다)
     if(action.freq!=='daily') return 0;
-    let d = new Date(); let n=0;
-    if(!action.done[dayKey(d)]) d.setDate(d.getDate()-1);
-    while(action.done[dayKey(d)]){ n++; d.setDate(d.getDate()-1); if(n>3650) break; }
+    const d0 = clock(); let n = 0;
+    for(let k=0; k<28; k++) if(action.done[dayKey(M.addDays(d0, -k))]) n++;
     return n;
   }
 
@@ -862,14 +1571,16 @@ KNOWLEDGE.practices = [
   }
 
   function render(){
-    document.getElementById('today-label').textContent = dayKey(new Date());
+    document.getElementById('today-label').textContent = dayKey(clock());
     renderGoal();
     renderBoard();
     renderToday();
     renderReview();
     renderSystem();
+    renderGrow();
+    renderRecovery();
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view===ui.view)));
-    ['board','today','review','system'].forEach(v => document.getElementById('view-'+v).classList.toggle('hidden', v!==ui.view));
+    VIEWS.forEach(v => document.getElementById('view-'+v).classList.toggle('hidden', v!==ui.view));
   }
 
   function renderGoal(){
@@ -879,41 +1590,27 @@ KNOWLEDGE.practices = [
     document.getElementById('print-goal').textContent = '핵심 목표: ' + (state.goal || '(미입력)');
     const st = document.getElementById('goal-stats'); st.innerHTML='';
     const o = overview();
-    [[o.todayDone+'/'+o.todayAll, '오늘 체크'], [o.weekPct===null?'–':o.weekPct+'%', '이번 주 실천율'], [o.happy===null?'–':o.happy.toFixed(1), '최근 행복 점수']].forEach(([v,l])=>{
+    [[o.todayDone+'/'+o.todayAll, '오늘 체크'], [o.weekPct===null?'–':o.weekPct+'%', '이번 주 실천율'], [o.happy===null?'–':String(o.happy), '최근 삶의 사다리']].forEach(([v,l])=>{
       st.appendChild(el('div',{class:'stat'},[el('b',{text:v}), el('span',{text:l})]));
     });
     renderWishes();
-  }
-  function weekStats(th){
-    const now=new Date(), wk=weekKey(now); const monday=new Date(now); monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
-    const days=[]; for(let d=0;d<7;d++){ const x=new Date(monday); x.setDate(monday.getDate()+d); if(x<=now) days.push(dayKey(x)); }
-    let exp=0, done=0;
-    th.cells.forEach(c=>c.actions.forEach(a=>{ if(a.freq==='daily'){ exp+=days.length; days.forEach(k=>{ if(a.done[k]) done++; }); } else if(a.freq==='weekly'){ exp+=1; if(a.done[wk]) done++; } else if(a.freq==='monthly'){ exp+=1; if(a.done[monthKey(now)]) done++; } }));
-    return {exp, done};
   }
   function renderWishes(){
     const box=document.getElementById('wishes'); box.innerHTML='';
     document.getElementById('v3bar').classList.toggle('hidden', state.tpl===3 || ui.v3skip===true);
     box.classList.toggle('hidden', state.tpl!==3); if(state.tpl!==3) return;
-    WISHES.forEach(w=>{ let e=0,d=0; w.th.forEach(t=>{ const x=weekStats(state.themes[t]); e+=x.exp; d+=x.done; });
-      box.appendChild(el('div',{class:'wish'},[ el('b',{text:w.name}), el('span',{text:w.th.map(t=>state.themes[t].title).join(' · ')}), el('em',{text: e? Math.round(d/e*100)+'%' : '–'}) ])); });
+    const live = M.liveWeek(state, clock());
+    M.WISHES.forEach((w,wi)=>{ const x = live.wish[wi] || [0,0];
+      box.appendChild(el('div',{class:'wish'},[ el('b',{text:w.name}), el('span',{text:w.th.map(t=>state.themes[t].title).join(' · ')}), el('em',{text: x[0]? Math.round(x[1]/x[0]*100)+'%' : '–'}) ])); });
   }
+  // 실천율은 엔진의 함수 하나로만 센다: 매일·매주 진행 항목, 보류·보관·리듬 제외
   function overview(){
-    const now = new Date(), dk = dayKey(now), wk = weekKey(now);
-    let todayAll=0, todayDone=0, exp=0, done=0;
-    const monday = new Date(now); const dow=(monday.getDay()+6)%7; monday.setDate(monday.getDate()-dow);
-    const days=[]; for(let d=0;d<7;d++){ const x=new Date(monday); x.setDate(monday.getDate()+d); if(x<=now) days.push(dayKey(x)); }
-    const all = [];
-    state.themes.forEach(th=>th.cells.forEach(c=>c.actions.forEach(a=>all.push(a))));
-    ((state.system&&state.system.rituals)||[]).forEach(r=>all.push(r));
-    all.forEach(a=>{
-      if(a.freq==='daily'){ todayAll++; if(a.done[dk]) todayDone++; exp+=days.length; days.forEach(k=>{ if(a.done[k]) done++; }); }
-      else if(a.freq==='weekly'){ exp+=1; if(a.done[wk]) done++; }
-    });
-    const ck = (state.system&&state.system.checkins)||[];
-    const n = KNOWLEDGE.checkin.length||1;
-    const happy = ck.length ? ck[ck.length-1].s.reduce((x,y)=>x+(+y||0),0)/n : null;
-    return {todayAll, todayDone, weekPct: exp? Math.round(done/exp*100) : null, happy};
+    const now = clock(), dk = dayKey(now), live = M.liveWeek(state, now);
+    let todayAll=0, todayDone=0;
+    M.eachAction(state, a=>{ if(a.freq==='daily' && !M.paused(a, dk)){ todayAll++; if(a.done[dk]) todayDone++; } });
+    ((state.system&&state.system.rituals)||[]).forEach(r=>{ if(r.freq==='daily'){ todayAll++; if(r.done[dk]) todayDone++; } });
+    const s = M.checkinSeries(state).filter(x=>x.ladder!=null);
+    return {todayAll, todayDone, weekPct: live.opp ? Math.round(live.done/live.opp*100) : null, happy: s.length ? s[s.length-1].ladder : null};
   }
 
   function cellStats(cell){
@@ -1060,24 +1757,29 @@ KNOWLEDGE.practices = [
       list.innerHTML='';
       if(!cell.actions.length) list.appendChild(el('li',{class:'empty', text:'아직 실천 항목이 없다. 아래에 "언제·몇 번·얼마나"가 들어간 문장으로 추가.'}));
       cell.actions.forEach((a,ai)=>{
-        const tx = el('input',{type:'text', value:a.text, oninput:e=>{a.text=e.target.value; save(); renderToday();}});
-        const fq = el('select',{onchange:e=>{a.freq=e.target.value; save(); renderBoard(); renderToday(); renderReview();}});
+        const tx = el('input',{type:'text', value:a.text, 'aria-label':'실천 '+(ai+1), oninput:e=>{a.text=e.target.value; save(); renderToday();}});
+        const fq = el('select',{'aria-label':'주기', onchange:e=>{ const v=e.target.value, now=clock(); writeSnap('주기 변경: '+a.text); const n=M.changeFreq(state, t, i, ai, v, now); if(n) M.log(state, now, 'struct', '주기 변경 · '+a.text+' → '+FREQ[v], [a.id, n.id]); save(); drawActs(); refresh(); }});
         for(const k in FREQ){ const o=el('option',{value:k,text:FREQ[k]}); if(a.freq===k) o.selected=true; fq.appendChild(o); }
-        const del = el('button',{type:'button',class:'del','aria-label':'삭제', text:'✕', onclick:()=>{ cell.actions.splice(ai,1); save(); drawActs(); renderBoard(); renderToday(); renderReview(); }});
+        const del = el('button',{type:'button',class:'del','aria-label':'삭제(기록은 보관)', text:'✕', onclick:()=>{ const now=clock(); writeSnap('실천 삭제: '+a.text); M.archiveAction(state, t, i, ai, '편집창에서 삭제', now); M.log(state, now, 'struct', '실천 보관(삭제) · '+a.text, [a.id]); save(); drawActs(); refresh(); }});
         list.appendChild(el('li',{},[tx,fq,del]));
+        const held = M.paused(a, dayKey(clock()));
+        const star = el('button',{type:'button', class:'chip'+(a.core?' on':''), 'aria-pressed':String(!!a.core), text:'★ 핵심', title:'핵심 항목에는 진단이 "버리기"를 권하지 않는다', onclick:()=>{ if(a.core) delete a.core; else a.core=true; save(); drawActs(); }});
+        const hold = el('button',{type:'button', class:'chip'+(held?' on':''), 'aria-pressed':String(held), text: held?'보류 중 · 재개':'보류', title:'보류한 항목은 오늘 실천·실천율·진단에서 빠진다', onclick:()=>{ const now=clock(); writeSnap((held?'재개: ':'보류: ')+a.text); M.setHold(state, a.id, held?0:-1, '편집창', now); M.log(state, now, 'struct', (held?'재개 · ':'보류 · ')+a.text, [a.id]); save(); drawActs(); refresh(); }});
+        const cue = el('input',{type:'text', class:'cue-in', value:a.cue||'', maxlength:'60', placeholder:'언제·어디서? 예: 저녁 먹고 바로', 'aria-label':'실행 신호', oninput:e=>{ const v=e.target.value.trim(); if(v) a.cue=v.slice(0,60); else delete a.cue; save(); renderToday(); }});
+        list.appendChild(el('li',{class:'actmeta'},[star, hold, cue]));
       });
     }
     drawActs();
     const addInp = el('input',{type:'text', placeholder:'예: 주 3회 30분 러닝'});
     const addFq = el('select',{}); for(const k in FREQ){ addFq.appendChild(el('option',{value:k,text:FREQ[k]})); }
-    function add(){ const v=addInp.value.trim(); if(!v) return; cell.actions.push(A(v, addFq.value)); addInp.value=''; save(); drawActs(); renderBoard(); renderToday(); renderReview(); addInp.focus(); }
+    function add(){ const v=addInp.value.trim(); if(!v) return; const a=newAct(v, addFq.value); cell.actions.push(a); M.log(state, clock(), 'struct', '실천 추가 · '+v, [a.id]); addInp.value=''; save(); drawActs(); refresh(); addInp.focus(); }
     addInp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } });
     const addrow = el('div',{class:'addrow'},[addInp, addFq, el('button',{type:'button',text:'추가',onclick:add})]);
 
     openPanel((th.title||'테마')+' › '+(i+1)+'번 칸', el('div',{},[
       field('칸 제목(키워드)', title),
       field('상태', status),
-      field('실천 항목', el('div',{},[list, addrow]), '주기를 주면 "오늘 실천" 탭에 자동으로 뜬다.'),
+      field('실천 항목', el('div',{},[list, addrow]), '주기를 주면 "오늘 실천"에 뜬다. 삭제·주기 변경은 기록을 지우지 않고 보관한다. 실행 신호(언제·어디서)를 적으면 오늘 실천에 함께 보인다.'),
       field('메모', note),
     ]));
     renderBoard();
@@ -1091,9 +1793,10 @@ KNOWLEDGE.practices = [
   }
   function renderToday(){
     const wrap = document.getElementById('today-cards'); wrap.innerHTML='';
-    const acts = allActions();
+    const dk0 = dayKey(clock()), set = M.settled(state, clock());
+    const acts = allActions().filter(x => !M.paused(x.a, dk0));
     (state.system.rituals||[]).forEach((r,ri)=> acts.push({a:r, t:'r', i:ri, ai:0, path:'시스템 리듬'}));
-    const groups = [['daily','매일', dayKey(new Date())],['weekly','이번 주', weekKey(new Date())],['monthly','이번 달', monthKey(new Date())],['once','1회성', '']];
+    const groups = [['daily','매일', dayKey(clock())],['weekly','이번 주', weekKey(clock())],['monthly','이번 달', monthKey(clock())],['once','1회성', '']];
     groups.forEach(([freq,label,k])=>{
       const items = acts.filter(x=>x.a.freq===freq);
       const card = el('div',{class:'cardx'});
@@ -1107,11 +1810,12 @@ KNOWLEDGE.practices = [
         const ul = el('ul',{class:'todo'});
         items.forEach(x=>{
           const key = keyFor(freq); const checked = !!x.a.done[key];
-          const cb = el('input',{type:'checkbox', id:'cb-'+x.t+'-'+x.i+'-'+x.ai, onchange:e=>{ if(e.target.checked) x.a.done[key]=true; else delete x.a.done[key]; save(); renderGoal(); renderBoard(); renderToday(); renderReview(); renderSystem(); }});
+          const cb = el('input',{type:'checkbox', id:'cb-'+x.t+'-'+x.i+'-'+x.ai, onchange:e=>{ if(e.target.checked) x.a.done[key]=true; else delete x.a.done[key]; save(); renderGoal(); renderBoard(); renderToday(); renderReview(); renderSystem(); renderGrow(); }});
           if(checked) cb.checked=true;
-          const lab = el('label',{class:'tx'+(checked?' done':''), for:cb.id},[x.a.text || '(내용 없음)', el('span',{class:'pth', text:x.path})]);
+          const lab = el('label',{class:'tx'+(checked?' done':''), for:cb.id},[x.a.text || '(내용 없음)', x.a.cue ? el('span',{class:'cue', text:'↳ '+x.a.cue}) : null, el('span',{class:'pth', text:x.path})]);
           const li = el('li',{},[cb, lab]);
-          if(freq==='daily'){ const s=streak(x.a); if(s>0) li.appendChild(el('span',{class:'streak', text:'🔥 '+s+'일'})); }
+          if(set[x.a.id]) li.appendChild(el('span',{class:'settled', text:'자리 잡음', title:'기록 있는 8주 동안 85% 이상 했다'}));
+          else if(freq==='daily'){ const n=last28(x.a); if(n>0) li.appendChild(el('span',{class:'streak', text:'28일 중 '+n+'일'})); }
           ul.appendChild(li);
         });
         card.appendChild(ul);
@@ -1122,22 +1826,15 @@ KNOWLEDGE.practices = [
 
   // ---------- 주간 리뷰 ----------
   function renderReview(){
-    const now = new Date(); const wk = weekKey(now);
+    const now = clock(); const wk = weekKey(now);
     document.getElementById('week-label').textContent = wk;
     const ul = document.getElementById('prog-list'); ul.innerHTML='';
-    // 이번 주 날짜 7개
-    const monday = new Date(now); const dow = (monday.getDay()+6)%7; monday.setDate(monday.getDate()-dow);
-    const days = []; for(let d=0; d<7; d++){ const x=new Date(monday); x.setDate(monday.getDate()+d); if(x<=now) days.push(dayKey(x)); }
+    const live = M.liveWeek(state, now), dk = dayKey(now), mk = monthKey(now);
     state.themes.forEach((th,t)=>{
-      let expected=0, done=0;
-      th.cells.forEach(c=>c.actions.forEach(a=>{
-        if(a.freq==='daily'){ expected+=days.length; days.forEach(k=>{ if(a.done[k]) done++; }); }
-        else if(a.freq==='weekly'){ expected+=1; if(a.done[wk]) done++; }
-        else if(a.freq==='monthly'){ if(!a.done[monthKey(now)]) expected+=1; }
-        else { if(!a.done.once) expected+=1; }
-      }));
-      const pct = expected? Math.round(done/expected*100) : 0;
-      const li = el('li',{},[ el('b',{},[th.title||('테마 '+(t+1)), el('span',{text: expected? (done+'/'+expected+' · '+pct+'%') : '이번 주 항목 없음'})]) ]);
+      const x = live.theme[t] || [0,0]; let mo=0, mm=0;
+      th.cells.forEach(c=>c.actions.forEach(a=>{ if(M.paused(a, dk)) return; if(a.freq==='monthly'){ mm++; if(a.done[mk]) mo++; } else if(a.freq==='once'){ mm++; if(a.done.once) mo++; } }));
+      const pct = x[0]? Math.round(x[1]/x[0]*100) : 0;
+      const li = el('li',{},[ el('b',{},[th.title||('테마 '+(t+1)), el('span',{text: (x[0]? (x[1]+'/'+x[0]+' · '+pct+'%') : '매일·매주 항목 없음') + (mm? ' · 매월·1회 '+mo+'/'+mm : '')})]) ]);
       const bar = el('div',{class:'bar'}); bar.appendChild(el('i',{style:'width:'+pct+'%;background:var(--h'+t+')'})); li.appendChild(bar);
       ul.appendChild(li);
     });
@@ -1150,7 +1847,7 @@ KNOWLEDGE.practices = [
     const good=$('#rv-good').value.trim(), bad=$('#rv-bad').value.trim(), next=$('#rv-next').value.trim();
     if(!good && !bad && !next) return;
     state.reviews = state.reviews||[];
-    state.reviews.push({date:dayKey(new Date()), week:weekKey(new Date()), good, bad, next});
+    state.reviews.push({date:dayKey(clock()), week:weekKey(clock()), good, bad, next});
     $('#rv-good').value=''; $('#rv-bad').value=''; $('#rv-next').value='';
     save(); renderReview();
   };
@@ -1169,27 +1866,28 @@ KNOWLEDGE.practices = [
       pl.appendChild(el('li',{},[inp,del]));
     });
     // 2) 행복 체크
-    const now = new Date(), wk = weekKey(now);
+    const now = clock(), wk = weekKey(now);
     document.getElementById('chk-week').textContent = wk;
     const form = document.getElementById('chk-form'); form.innerHTML='';
     const cur = sy.checkins.find(c=>c.week===wk);
     const draft = (ui.chkDraft && ui.chkDraft.week===wk) ? ui.chkDraft : null;   // 저장 전 입력값은 재렌더에도 유지
-    const vals = KNOWLEDGE.checkin.map((q,i)=> draft ? draft.vals[i] : (cur && typeof cur.s[i]==='number' ? cur.s[i] : 5));
+    const vals = KNOWLEDGE.checkin.map((q,i)=> draft ? draft.vals[i] : (cur && typeof cur.s[i]==='number' ? cur.s[i] : null));   // 기본값 없이 시작(5로 끌리는 것을 막는다)
     const keepDraft = () => { ui.chkDraft = {week:wk, vals:vals.slice(), note:note.value}; };
     KNOWLEDGE.checkin.forEach((q,i)=>{
-      const out = el('output',{text:String(vals[i])});
-      const rng = el('input',{type:'range', min:'0', max:'10', step:'1', value:String(vals[i]), id:'chk-'+q.key, oninput:e=>{ vals[i]=+e.target.value; out.textContent=e.target.value; keepDraft(); }});
+      const out = el('output',{text: vals[i]==null ? '–' : String(vals[i])});
+      const rng = el('input',{type:'range', min:'0', max:'10', step:'1', value: vals[i]==null ? '5' : String(vals[i]), id:'chk-'+q.key, class: vals[i]==null ? 'unset' : '', 'aria-valuetext': vals[i]==null ? '아직 안 고름' : String(vals[i]), oninput:e=>{ vals[i]=+e.target.value; out.textContent=e.target.value; e.target.classList.remove('unset'); e.target.setAttribute('aria-valuetext', e.target.value); keepDraft(); }});
       form.appendChild(el('div',{class:'q'},[ el('label',{for:'chk-'+q.key},[q.label, el('small',{text:q.hint})]), out ]));
       form.appendChild(rng);
     });
     const note = el('input',{type:'text', id:'chk-note', placeholder:'이번 주를 한 줄로(선택)', value: draft ? draft.note : (cur? (cur.note||'') : ''), oninput:keepDraft});
     const saveBtn = el('button',{type:'button',class:'btn', text: cur? '이번 주 체크 갱신' : '이번 주 체크 저장', onclick:()=>{
-      const entry = {week:wk, date:dayKey(new Date()), s:vals.slice(), note:note.value.trim()};
+      if(vals.every(v=>v==null)){ toast('한 문항 이상 고른다.'); return; }
+      const entry = {week:wk, date:dayKey(clock()), s:vals.slice(), note:note.value.trim()};
       const idx = sy.checkins.findIndex(c=>c.week===wk);
       if(idx>=0) sy.checkins[idx]=entry; else sy.checkins.push(entry);
       sy.checkins.sort((a,b)=> a.week<b.week?-1:1);
       ui.chkDraft = null;
-      save(); renderGoal(); renderSystem();
+      save(); renderGoal(); renderSystem(); renderGrow();
     }});
     form.appendChild(el('div',{class:'row'},[note, saveBtn]));
     renderCheckChart(sy.checkins, wk);
@@ -1236,9 +1934,9 @@ KNOWLEDGE.practices = [
         const tx = el('div',{class:'tx'},[
           el('span',{class:'ev '+pr.ev, text: pr.ev==='s'?'강':pr.ev==='m'?'중':'약'}),
           el('b',{text:pr.text}), ' ', el('span',{style:'color:var(--sub);font-size:12px', text:'· '+FREQ[pr.freq]+' · '+where}),
-          el('span',{class:'why'},[pr.why, pr.src? ' ' : '', pr.src? el('a',{href:pr.src, target:'_blank', rel:'noopener', text:'출처'}) : null])
+          el('span',{class:'why'},[pr.why, pr.src? ' ' : '', pr.src? (M.isHttps(pr.src) ? el('a',{href:pr.src, target:'_blank', rel:'noopener noreferrer', text:'출처'}) : null) : null])
         ]);
-        const btn = el('button',{type:'button',class:'add', text: exists? '✓ 추가됨' : '➕ 추가', onclick:()=>{ const act = A(pr.text, pr.freq); act.pid = pid; cell.actions.push(act); save(); renderGoal(); renderBoard(); renderToday(); renderReview(); renderSystem(); }});
+        const btn = el('button',{type:'button',class:'add', text: exists? '✓ 추가됨' : '➕ 추가', onclick:()=>{ const act = newAct(pr.text, pr.freq); act.pid = pid; writeSnap('근거 제안 추가: '+pr.text); cell.actions.push(act); M.log(state, clock(), 'struct', '근거 제안 추가 · '+pr.text, [act.id]); save(); refresh(); }});
         if(exists) btn.disabled=true;
         ul.appendChild(el('li',{},[tx, btn]));
       });
@@ -1251,8 +1949,8 @@ KNOWLEDGE.practices = [
   function renderCheckChart(checkins, wk){
     const svg = document.getElementById('chk-chart'); while(svg.firstChild) svg.removeChild(svg.firstChild);
     const NS='http://www.w3.org/2000/svg';
-    const n = KNOWLEDGE.checkin.length || 1;
-    const rows = checkins.slice(-12).map(c => ({week:c.week, avg: Math.round((c.s.reduce((x,y)=>x+(+y||0),0)/n)*10)/10, note:c.note||''}));
+    const avgOf = c => { const v = c.s.filter(x => typeof x === 'number'); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };   // 답한 문항만 평균(문항 수가 바뀌어도 과거 값이 그대로)
+    const rows = checkins.slice(-12).map(c => ({week:c.week, avg: Math.round(avgOf(c)*10)/10, note:c.note||''}));
     const hero = document.getElementById('chk-hero'), sub = document.getElementById('chk-hero-sub');
     if(!rows.length){ hero.textContent='–'; sub.textContent='아직 체크 기록이 없다'; }
     else{
@@ -1275,7 +1973,7 @@ KNOWLEDGE.practices = [
       svg.appendChild(g);
     });
     const tb = document.getElementById('chk-table'); tb.innerHTML='';
-    checkins.slice().reverse().forEach(c=>{ const avg=(c.s.reduce((x,y)=>x+(+y||0),0)/n).toFixed(1); const tr=el('tr',{},[el('td',{text:c.week+(c.note?' · '+c.note:'')}), el('td',{text:avg})]); tb.appendChild(tr); });
+    checkins.slice().reverse().forEach(c=>{ const avg=avgOf(c).toFixed(1); const tr=el('tr',{},[el('td',{text:c.week+(c.note?' · '+c.note:'')}), el('td',{text:avg})]); tb.appendChild(tr); });
     if(!checkins.length) tb.appendChild(el('tr',{},[el('td',{text:'기록 없음'}), el('td',{text:'–'})]));
   }
   document.getElementById('princ-add-btn').onclick = () => { const i=$('#princ-add'); const v=i.value.trim(); if(!v) return; state.system.principles.push(v); i.value=''; save(); renderSystem(); };
@@ -1283,33 +1981,407 @@ KNOWLEDGE.practices = [
   document.getElementById('rit-add-btn').onclick = () => { const i=$('#rit-add'); const v=i.value.trim(); if(!v) return; state.system.rituals.push({text:v, freq:$('#rit-add-fq').value, done:{}}); i.value=''; save(); renderSystem(); renderToday(); };
   $('#rit-add').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#rit-add-btn').click(); } });
 
+  // ---------- 성장 탭: 기록 → 진단 → 개선안 → 실험 → 다시 기록 ----------
+  function refresh(){ renderGoal(); renderBoard(); renderToday(); renderReview(); renderSystem(); renderGrow(); }
+  function renderRecovery(){ const b = document.getElementById('recovery'); if(b) b.classList.toggle('hidden', recoveryRaw === null); }
+  const KIND = {safety:['안전','k-safe'], restart:['다시 시작','k-info'], blocked:['막힘','k-warn'], overload:['과부하','k-warn'], neglect:['방치','k-info'], gap:['기록 공백','k-mute']};
+  const REJECT_WHY = Object.keys(M.WHY_CODE);
+  const ASK_PROMPT = '첨부한 만다라트 개선 요청 파일(mandalart-request)로 salescompany0920-afk/card 저장소의 mandalart-improve 스킬을 "데이터 있는 사이클"로 돌려 줘. 내 기록에 맞춘 개선안은 personal:true 개선안 파일로 채팅에만 주고 저장소에는 올리지 마. 일반 개선안이나 근거 정정이 있으면 사이클 브랜치와 PR로 올리고 한국어 3줄 요약을 붙여 줘.';
+  function gbtn(text, fn, cls){ return el('button',{type:'button', class:'btn sm '+(cls||'ghost'), text, onclick:fn}); }
+  function renderGrow(){
+    if(!document.getElementById('g-sum')) return;
+    const now = clock(), dg = M.diagnose(state, now);
+    renderGrowSummary(now); renderDiag(now, dg); renderInbox(now, dg); renderTrend(now); renderExp(now, dg); renderAsk(now); renderHistory(now);
+    const tab = document.querySelector('.tab[data-view=grow]'); if(tab) tab.classList.toggle('alert', !!dg.safety);
+  }
+  function renderGrowSummary(now){
+    const box = document.getElementById('g-sum'); box.innerHTML = '';
+    box.appendChild(el('h2',{},['성장 루프', el('span',{text:'이 기기 기준'})]));
+    box.appendChild(el('ol',{class:'loop'}, ['기록','진단','개선안','실험','다시 기록'].map(x => el('li',{text:x}))));
+    const rec = M.sortedWeeks(state).filter(w => w.rec), win = rec.slice(-M.TH.window);
+    const o = win.reduce((a,w)=>a+w.opp,0), d = win.reduce((a,w)=>a+w.done,0);
+    const lad = M.checkinSeries(state).filter(x => x.ladder != null).slice(-4);
+    const ch = M.monthChanges(state, now);
+    const stats = [[String(rec.length), '기록 있는 주'], [o ? Math.round(d/o*100)+'%' : '–', '최근 '+M.TH.window+'주 실천율'], [lad.length ? (lad.reduce((a,x)=>a+x.ladder,0)/lad.length).toFixed(1) : '–', '최근 사다리 평균'], [String(ch), '이번 달 구조 변경']];
+    box.appendChild(el('div',{class:'gstats'}, stats.map(([v,l]) => el('div',{class:'gstat'},[el('b',{text:v}), el('span',{text:l})]))));
+    if(ch > M.TH.monthlyChangeWarn) box.appendChild(el('p',{class:'warn', text:'이번 달 구조 변경이 '+ch+'건이다. 한 번에 한 가지씩 바꿔야 무엇이 효과였는지 안다.'}));
+    box.appendChild(el('p',{class:'help-line', text:'월초 15분 리듬 때 이 탭을 위에서 아래로 한 번 훑는다. 진단과 개선안이 없으면 바꿀 것이 없는 것이다. 기록은 '+state.evo.since+'부터 쌓였고, 끝난 주만 센다.'}));
+  }
+  function renderDiag(now, dg){
+    const box = document.getElementById('g-diag'); box.innerHTML = '';
+    box.appendChild(el('h2',{},['이번 달 점검', el('span',{text: dg.list.length ? '진단 '+dg.list.length+(dg.hidden ? ' · 더 있음 '+dg.hidden : '') : ''})]));
+    if(!dg.list.length){
+      const n = M.sortedWeeks(state).filter(w => w.rec).length;
+      box.appendChild(el('p',{class:'empty', text: n < M.TH.window ? '기록 있는 주가 '+n+'주다. 진단은 기록 있는 주가 '+M.TH.window+'주 쌓인 뒤부터 나온다. 그때까지는 체크만 한다.' : '지금 구조는 바꿀 것이 없다. 그대로 두는 것도 정상 결과다.'}));
+      return;
+    }
+    dg.list.forEach(d => box.appendChild(diagItem(d, now)));
+  }
+  function diagItem(d, now){
+    const [label, cls] = KIND[d.kind] || [d.kind, 'k-mute'];
+    const wrap = el('div',{class:'diag'});
+    wrap.appendChild(el('div',{class:'dhead'},[el('span',{class:'kind '+cls, text:label}), el('b',{text:d.title})]));
+    wrap.appendChild(el('p',{class:'ddet', text:d.detail}));
+    const row = el('div',{class:'dacts'}), today = dayKey(now);
+    const dis = () => commit('진단 넘기기', s => { M.dismiss(s, d.key, clock()); }, {snap:false});
+    const sel = ui.gsel[d.key] || {};
+    const done = () => { delete ui.gsel[d.key]; };
+    if(d.kind === 'safety'){
+      row.appendChild(gbtn('멈춤 루틴 보기', () => { ui.view = 'system'; render(); const rc = document.getElementById('routine-card'); if(rc) rc.scrollIntoView({block:'start'}); }, 'primary'));
+      row.appendChild(gbtn('이번 주는 닫기', () => commit('안전 카드 닫기', s => { M.dismiss(s, d.key, clock(), 7); }, {snap:false})));
+      wrap.appendChild(row); return wrap;
+    }
+    if(d.kind === 'restart') row.appendChild(gbtn('오늘 실천으로', () => { ui.view = 'today'; render(); }, 'primary'));
+    if(d.kind === 'gap') row.appendChild(gbtn('주간 리뷰로', () => { ui.view = 'review'; render(); }, 'primary'));
+    if(d.kind === 'blocked'){
+      const ref = d.ref;
+      const hold8 = () => { commit('보류: '+ref.text, s => { M.setHold(s, ref.id, 8, '진단: 지금 때가 아님', clock()); M.log(s, clock(), 'struct', '보류 8주 · '+ref.text, [ref.id]); }); done(); };
+      if(!sel.why){
+        row.appendChild(gbtn('그대로 둔다', dis, 'primary'));
+        const ask = el('div',{class:'reason'},[el('span',{text:'왜 안 됐나?'})]);
+        [['cue','언제 할지 안 정했다'],['big','너무 크다'],['time','지금 때가 아니다'],['no','필요 없다']].forEach(([k,l]) => ask.appendChild(gbtn(l, () => { ui.gsel[d.key] = {why:k}; renderGrow(); })));
+        wrap.appendChild(row); wrap.appendChild(ask);
+        return wrap;
+      }
+      if(sel.why === 'cue'){
+        const inp = el('input',{type:'text', class:'grow-in', maxlength:'60', placeholder:'예: 저녁 먹고 설거지 끝나면', 'aria-label':'실행 신호'});
+        wrap.appendChild(el('p',{class:'hint', text:'"언제·어디서 하면"을 한 줄로 정해 두면 실행이 늘어난다(실행 의도, d=0.65). 오늘 실천에 함께 보인다.'}));
+        wrap.appendChild(inp);
+        row.appendChild(gbtn('신호 붙이기', () => { const v = inp.value.trim(); if(!v){ toast('신호를 한 줄로 적는다.'); return; } commit('신호 붙이기: '+ref.text, s => { const f = M.findAction(s, ref.id); if(!f) throw new Error('항목을 찾지 못했다'); f.a.cue = v.slice(0,60); M.log(s, clock(), 'struct', '실행 신호 · '+ref.text+' → '+v, [ref.id]); }); done(); }, 'primary'));
+      } else if(sel.why === 'big'){
+        row.appendChild(gbtn('작게 고치기(편집창)', () => { done(); ui.view = 'board'; render(); openCell(ref.t, ref.i); }, 'primary'));
+        const lower = ref.freq === 'daily' ? 'weekly' : (ref.freq === 'weekly' ? 'monthly' : null);
+        if(lower) row.appendChild(gbtn(FREQ[lower]+'로 낮추기', () => { commit('주기 낮추기: '+ref.text, s => { const f = M.findAction(s, ref.id); if(!f) throw new Error('항목을 찾지 못했다'); const n = M.changeFreq(s, f.t, f.i, f.ai, lower, clock()); M.log(s, clock(), 'struct', '주기 변경 · '+ref.text+' → '+FREQ[lower], [ref.id, n ? n.id : '']); }); done(); }));
+      } else if(sel.why === 'time'){
+        row.appendChild(gbtn('8주 보류', hold8, 'primary'));
+      } else if(sel.why === 'no'){
+        if(ref.core) wrap.appendChild(el('p',{class:'hint', text:'핵심 항목이라 버리기 대신 보류를 권한다. 핵심 표시는 편집창에서 끌 수 있다.'}));
+        else row.appendChild(gbtn('보관(삭제)', () => { commit('보관: '+ref.text, s => { const f = M.findAction(s, ref.id); if(!f) throw new Error('항목을 찾지 못했다'); M.archiveAction(s, f.t, f.i, f.ai, '진단: 필요 없음', clock()); M.log(s, clock(), 'struct', '실천 보관 · '+ref.text, [ref.id]); }); done(); }, 'primary'));
+        row.appendChild(gbtn('8주 보류', hold8));
+      }
+      row.appendChild(gbtn('다시 고르기', () => { done(); renderGrow(); }));
+    }
+    if(d.kind === 'overload'){
+      const pick = ui.gsel[d.key] = ui.gsel[d.key] || {ids:{}};
+      const list = el('div',{class:'picklist'});
+      M.eachAction(state, (a,t) => { if(a.freq !== 'daily' || M.paused(a, today) || a.core) return; const id = 'ov-'+a.id;
+        const cb = el('input',{type:'checkbox', id, onchange:e => { if(e.target.checked) pick.ids[a.id] = 1; else delete pick.ids[a.id]; }}); if(pick.ids[a.id]) cb.checked = true;
+        list.appendChild(el('label',{for:id, class:'pick'},[cb, el('span',{text:a.text}), el('small',{text:state.themes[t].title})])); });
+      wrap.appendChild(list);
+      row.appendChild(gbtn('고른 항목 8주 보류', () => { const ids = Object.keys(pick.ids); if(!ids.length){ toast('보류할 항목을 고른다.'); return; } commit('과부하 보류 '+ids.length+'개', s => { ids.forEach(id => M.setHold(s, id, 8, '진단: 과부하', clock())); M.log(s, clock(), 'struct', '과부하 보류 '+ids.length+'개', ids); }); done(); }, 'primary'));
+    }
+    if(d.kind === 'neglect'){
+      const w = M.WISHES[d.wish], pick = ui.gsel[d.key] = ui.gsel[d.key] || {};
+      const list = el('div',{class:'picklist'});
+      M.eachAction(state, (a,t) => { if(w.th.indexOf(t) < 0 || (a.freq !== 'daily' && a.freq !== 'weekly') || M.paused(a, today)) return; const id = 'ng-'+a.id;
+        const rb = el('input',{type:'radio', name:'ng-'+d.wish, id, onchange:() => { pick.keep = a.id; }}); if(pick.keep === a.id) rb.checked = true;
+        list.appendChild(el('label',{for:id, class:'pick'},[rb, el('span',{text:a.text})])); });
+      wrap.appendChild(el('p',{class:'hint', text:'남길 항목 하나를 고르면 이 소망의 나머지 매일·매주 항목은 8주 보류한다.'}));
+      wrap.appendChild(list);
+      row.appendChild(gbtn('하나만 남기기', () => { if(!pick.keep){ toast('남길 항목을 고른다.'); return; } commit('방치 정리: '+w.name, s => { const ids = []; M.eachAction(s, (a,t) => { if(w.th.indexOf(t) >= 0 && (a.freq === 'daily' || a.freq === 'weekly') && !M.paused(a, dayKey(clock())) && a.id !== pick.keep){ M.setHold(s, a.id, 8, '진단: 방치된 소망', clock()); ids.push(a.id); } }); M.log(s, clock(), 'struct', '방치 정리 · '+w.name+' · 보류 '+ids.length+'개', ids); }); done(); }, 'primary'));
+      row.appendChild(gbtn('이번 계절은 내려놓기(3달)', () => commit('계절 선언: '+w.name, s => { M.dismiss(s, d.key, clock(), 90); M.log(s, clock(), 'diag', '계절 선언 · '+w.name+' 3달 내려놓기', []); }, {snap:false})));
+    }
+    row.appendChild(gbtn('이번 달은 넘기기', dis));
+    const n = (state.evo.dismiss[d.key] || {}).n || 0;
+    if(n >= M.TH.muteAfter - 1) row.appendChild(gbtn('다시 묻지 않기', () => commit('진단 끄기', s => { s.evo.mute[d.key] = true; }, {snap:false})));
+    wrap.appendChild(row);
+    return wrap;
+  }
+  // ---- 개선안 받은함
+  async function loadRemotePacks(){
+    if(location.protocol === 'file:'){ ui.packs.status = 'file'; renderGrow(); return; }
+    try{
+      const r = await fetch('packs/index.json', {cache:'no-cache'}); if(!r.ok) throw new Error(r.status);
+      const idx = await r.json();
+      const files = (Array.isArray(idx.packs) ? idx.packs : []).filter(f => typeof f === 'string' && /^[a-z0-9][a-z0-9._-]{0,60}\.json$/.test(f)).slice(0, 6);
+      for(const f of files){
+        try{
+          const x = await fetch('packs/'+f, {cache:'no-cache'}); const txt = await x.text();
+          if(txt.length > 65536){ ui.packs.errors.push(f+': 64KB 초과'); continue; }
+          const v = M.validatePack(JSON.parse(txt), {repo:true});
+          if(v.ok) ui.packs.remote.push(v.pack); else ui.packs.errors.push(f+': '+v.errors[0]);
+        }catch(e){ ui.packs.errors.push(f+': 읽지 못함'); }
+      }
+      ui.packs.status = 'ok';
+    }catch(e){ ui.packs.status = 'fail'; }
+    renderGrow();
+  }
+  function allPacks(){
+    const seen = {}, out = [];
+    ui.packs.remote.forEach(p => { seen[p.id] = 1; out.push({p, src:'저장소'}); });
+    (state.evo.packs || []).forEach(p => { if(!seen[p.id]) out.push({p, src: p.personal ? '개인(채팅)' : '가져온 파일'}); });
+    return out;
+  }
+  function summaryOf(q){
+    if(q.type === 'add-action') return '+ '+q.action.text+' · '+FREQ[q.action.freq];
+    if(q.type === 'replace-action') return q.find.text+' → '+q.action.text+' · '+FREQ[q.action.freq];
+    if(q.type === 'note-append') return '메모 덧붙임: '+q.text;
+    return '메모 정정: "'+q.find+'" → "'+q.text+'"';
+  }
+  function renderInbox(now, dg){
+    const box = document.getElementById('g-inbox'); box.innerHTML = '';
+    let open = 0, dup = 0; const decided = [], body = el('div',{});
+    allPacks().forEach(({p, src}) => {
+      const items = p.items.map(q => ({q, s: M.itemStatus(state, p, q, now)}));
+      items.forEach(x => { if(!x.s.open && x.s.d) decided.push({p, q:x.q, d:x.s.d}); if(x.s.dup) dup++; });
+      const openItems = items.filter(x => x.s.open); if(!openItems.length) return;
+      open += openItems.length;
+      const g = el('div',{class:'pack'});
+      g.appendChild(el('div',{class:'phead'},[el('b',{text:p.title}), el('span',{text:p.date+' · '+src+(p.cycle ? ' · '+p.cycle : '')})]));
+      openItems.forEach(x => g.appendChild(inboxItem(p, x.q, x.s, now, dg)));
+      body.appendChild(g);
+    });
+    box.appendChild(el('h2',{},['개선안 받은함', el('span',{text: open ? '결정 대기 '+open : ''})]));
+    const st = ui.packs.status;
+    box.appendChild(el('p',{class:'help-line', text: (st === 'ok' ? '저장소 개선안을 확인했다.' : st === 'file' ? '파일로 연 페이지라 저장소 개선안을 불러오지 못한다. 아래 "개선안 파일 가져오기"를 쓴다.' : st === 'fail' ? '저장소 개선안을 불러오지 못했다(오프라인이거나 아직 없음).' : '저장소 개선안을 확인하는 중…') + (ui.packs.errors.length ? ' 형식이 틀려 거부한 파일 '+ui.packs.errors.length+'개.' : '')}));
+    if(dg.safety) box.appendChild(el('p',{class:'lock', text:'안전 신호가 켜져 있어 실천 추가는 잠겼다. 바꾸기·메모 정정·나중에·거절은 할 수 있다.'}));
+    if(state.evo.exp) box.appendChild(el('p',{class:'hint', text:'실험이 진행 중이다. 지금 적용하면 실험 결과에 섞인다(교란으로 기록). 급하지 않으면 "나중에"를 누른다.'}));
+    if(!open) box.appendChild(el('p',{class:'empty', text:'결정할 개선안이 없다. 개선안은 저장소의 개선 사이클이 만들거나, 아래 "AI에게 개선 요청"으로 받는다.'}));
+    box.appendChild(body);
+    if(ui.packs.lastError) box.appendChild(el('p',{class:'warn', text:'가져오지 않았다: '+ui.packs.lastError}));
+    if(dup) box.appendChild(el('p',{class:'hint', text:'예전에 거절한 것과 같은 제안 '+dup+'개는 숨겼다.'}));
+    if(decided.length){
+      const det = el('details',{class:'tbl'},[el('summary',{text:'결정한 개선안 '+decided.length+'개'})]);
+      const ul = el('ul',{class:'declist'});
+      decided.slice(-30).reverse().forEach(x => ul.appendChild(el('li',{},[el('b',{text:({apply:'적용', hold:'나중에', reject:'거절'})[x.d.d]+' '}), summaryOf(x.q), el('small',{text:' · '+x.d.at+(x.d.why ? ' · '+x.d.why : '')})])));
+      det.appendChild(ul); box.appendChild(det);
+    }
+    const fi = el('input',{type:'file', id:'pack-import', accept:'application/json,.json', class:'vh', onchange:importPack});
+    box.appendChild(el('div',{class:'row gap'},[el('label',{for:'pack-import', class:'btn sm ghost', text:'개선안 파일 가져오기'}), fi, gbtn('결정 코드 복사', () => copyText(M.decisionCode(state, clock()), '결정 코드를 복사했다. Claude 에게 붙여 넣으면 사이클이 결과를 읽는다.'))]));
+  }
+  function inboxItem(p, q, s, now, dg){
+    const key = p.id+'/'+q.id, sel = ui.gsel[key] || {};
+    const th = state.themes[q.target.t], c = th && th.cells[q.target.i];
+    const it = el('div',{class:'pitem'});
+    it.appendChild(el('div',{class:'dhead'},[el('span',{class:'kind k-info', text:M.PACK_TYPES[q.type]}), el('span',{class:'ev '+q.ev, text: q.ev === 's' ? '근거 강' : q.ev === 'm' ? '근거 중' : '근거 약'}), el('span',{class:'ver', text:'검증: '+q.verify})]));
+    it.appendChild(el('p',{class:'ptarget', text:(th ? th.title : '?')+' › '+q.target.expect+(c && c.title !== q.target.expect ? ' (지금 칸 이름: '+c.title+')' : '')}));
+    it.appendChild(el('p',{class:'pbody', text:summaryOf(q)}));
+    if(q.type === 'add-action') it.appendChild(el('p',{class:'hint', text:'주당 약 '+q.minutes+'분 · 대신 보류할 항목: '+q.swapHint+(q.cue ? ' · 신호: '+q.cue : '')}));
+    it.appendChild(el('p',{class:'pwhy'},[q.why+' '].concat(q.src.filter(M.isHttps).map((u,k) => el('a',{href:u, target:'_blank', rel:'noopener noreferrer', text:'출처'+(q.src.length > 1 ? k+1 : '')})))));
+    if(s.note) it.appendChild(el('p',{class:'hint', text:s.note}));
+    if(sel.msg) it.appendChild(el('p',{class:'warn', text:sel.msg}));
+    const extra = {};
+    if(sel.need === 'pick'){
+      const sl = el('select',{'aria-label':'적용할 칸'});
+      state.themes.forEach((t2,ti) => t2.cells.forEach((c2,ci) => { const o = el('option',{value:ti+':'+ci, text:t2.title+' › '+c2.title}); if(ti === q.target.t && ci === q.target.i) o.selected = true; sl.appendChild(o); }));
+      it.appendChild(sl); extra.getTarget = () => { const v = sl.value.split(':').map(Number); return {t:v[0], i:v[1]}; };
+    }
+    if(sel.need === 'swap'){
+      const sl = el('select',{'aria-label':'대신 보류할 항목'}); sl.appendChild(el('option',{value:'', text:'대신 보류할 매일 항목 고르기'}));
+      M.eachAction(state, (a,t) => { if(a.freq === 'daily' && !M.paused(a, dayKey(now))) sl.appendChild(el('option',{value:a.id, text:a.text+' · '+state.themes[t].title})); });
+      it.appendChild(sl); extra.getSwap = () => sl.value;
+    }
+    if(sel.need === 'find' && state.themes[sel.t]){
+      const tc = state.themes[sel.t].cells[sel.i], sl = el('select',{'aria-label':'바꿀 항목'});
+      tc.actions.forEach(a => sl.appendChild(el('option',{value:a.id, text:a.text})));
+      it.appendChild(sl); extra.getFind = () => sl.value;
+    }
+    const row = el('div',{class:'dacts'});
+    const ap = gbtn(sel.need === 'manual' ? '직접 고쳤다(적용으로 기록)' : '적용', () => applyPack(p, q, sel, extra), 'primary');
+    if(dg.safety && q.type === 'add-action'){ ap.disabled = true; ap.title = '안전 신호가 켜져 있어 잠겼다'; }
+    row.appendChild(ap);
+    if(sel.need === 'manual') row.appendChild(gbtn('편집창 열기', () => { ui.view = 'board'; render(); openCell(sel.t, sel.i); }));
+    row.appendChild(gbtn('나중에', () => { commit('개선안 나중에', d => { M.decide(d, p, q, 'hold', '', clock()); }, {snap:false}); delete ui.gsel[key]; }));
+    if(!sel.reject) row.appendChild(gbtn('거절', () => { ui.gsel[key] = Object.assign({}, sel, {reject:true}); renderGrow(); }));
+    it.appendChild(row);
+    if(sel.reject){
+      const rr = el('div',{class:'reason'},[el('span',{text:'거절 이유(선택)'})]);
+      REJECT_WHY.concat(['이유 안 적기']).forEach(w => rr.appendChild(gbtn(w, () => { delete ui.gsel[key]; commit('개선안 거절', d => { M.decide(d, p, q, 'reject', w === '이유 안 적기' ? '' : w, clock()); }, {snap:false}); })));
+      it.appendChild(rr);
+    }
+    return it;
+  }
+  function applyPack(p, q, sel, extra){
+    const key = p.id+'/'+q.id;
+    if(sel.need === 'manual'){ delete ui.gsel[key]; commit('개선안 직접 반영', d => { M.decide(d, p, q, 'apply', '직접 고침', clock()); }, {snap:false}); return; }
+    if(state.evo.exp && !confirm('실험이 진행 중이다. 지금 구조를 바꾸면 실험 결과에 섞인다(교란으로 기록). 그래도 적용할까?')) return;
+    const o = {};
+    if(extra.getTarget) o.target = extra.getTarget(); else if(sel.target) o.target = sel.target;
+    if(extra.getSwap){ o.swapId = extra.getSwap(); if(!o.swapId){ toast('대신 보류할 항목을 고른다.'); return; } }
+    if(extra.getFind) o.findId = extra.getFind();
+    let res = null;
+    const r = commit('개선안 적용: '+key, d => { res = M.applyItem(d, p, q, clock(), o); if(!res.ok) return res; M.decide(d, p, q, 'apply', '', clock(), res.made); return res; });
+    if(res && !res.ok){
+      if(res.need){ ui.gsel[key] = Object.assign({}, sel, {need:res.need, msg:res.msg, t:res.t, i:res.i, target:o.target}); renderGrow(); }
+      else toast(res.msg || '적용하지 못했다.');
+      return;
+    }
+    if(r && r.ok !== false){ delete ui.gsel[key]; toast('적용했다. 성장 탭의 변경 이력에서 되돌릴 수 있다.'); renderGrow(); }
+  }
+  function importPack(e){
+    const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    if(f.size > 65536){ ui.packs.lastError = '파일이 너무 크다(64KB 이하).'; renderGrow(); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      let d; try{ d = JSON.parse(r.result); }catch(err){ ui.packs.lastError = 'JSON 파일이 아니다.'; renderGrow(); return; }
+      const v = M.validatePack(d);
+      if(!v.ok){ ui.packs.lastError = v.errors.slice(0,3).join(' / '); renderGrow(); return; }
+      ui.packs.lastError = null;
+      commit('개선안 파일 가져오기', s => { s.evo.packs = (s.evo.packs || []).filter(x => x.id !== v.pack.id); s.evo.packs.push(v.pack); while(s.evo.packs.length > 10) s.evo.packs.shift(); M.log(s, clock(), 'import', '개선안 파일 '+v.pack.id+(v.pack.personal ? ' (개인)' : ''), []); }, {snap:false});
+      toast('개선안 '+v.pack.items.length+'건을 받은함에 넣었다.');
+    };
+    r.readAsText(f);
+  }
+  // ---- 추세 (끝난 주만)
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(t, a){ const e = document.createElementNS(SVGNS, t); for(const k in a) e.setAttribute(k, a[k]); return e; }
+  function mkChart(label){ return svgEl('svg',{class:'chart', viewBox:'0 0 320 124', role:'img', 'aria-label':label}); }
+  function axis(svg, max, ticks, fmt){
+    const L=30, R=18, T=12, B=20, H=124, iw=320-L-R, ih=H-T-B;
+    ticks.forEach(v => { const y = T+ih-(v/max)*ih; svg.appendChild(svgEl('line',{x1:L, x2:320-R+6, y1:y, y2:y, class:'grid'})); const tx = svgEl('text',{x:L-5, y:y+3.5, class:'lbl', 'text-anchor':'end'}); tx.textContent = fmt(v); svg.appendChild(tx); });
+    return {L, T, iw, ih, H};
+  }
+  function barChart(svg, rows, max, fmt, ticks){
+    const g = axis(svg, max, ticks, fmt), n = 12, gap = 4, bw = (g.iw - gap*(n-1))/n;
+    rows.forEach((r,k) => {
+      const x = g.L + (n - rows.length + k)*(bw+gap);
+      const lab = svgEl('text',{x:x+bw/2, y:g.H-6, class:'lbl', 'text-anchor':'middle'}); lab.textContent = r.label; svg.appendChild(lab);
+      if(r.v == null){ const m = svgEl('line',{x1:x+2, x2:x+bw-2, y1:g.T+g.ih-1, y2:g.T+g.ih-1, class:'gap-mark'}); const tt = svgEl('title',{}); tt.textContent = r.title; m.appendChild(tt); svg.appendChild(m); return; }
+      const h = Math.max(2, (r.v/max)*g.ih), y = g.T+g.ih-h;
+      const rect = svgEl('rect',{x, y, width:bw, height:h, rx:3, class:'bar'+(k === rows.length-1 ? ' this' : '')});
+      const tt = svgEl('title',{}); tt.textContent = r.title; rect.appendChild(tt); svg.appendChild(rect);
+      if(k === rows.length-1){ const v = svgEl('text',{x:x+bw/2, y:y-4, class:'val', 'text-anchor':'middle'}); v.textContent = fmt(r.v); svg.appendChild(v); }
+    });
+  }
+  function lineChart(svg, s){
+    const g = axis(svg, 10, [0,5,10], v => String(v)), n = 12, step = g.iw/(n-1);
+    const pts = key => s.map((x,k) => x[key] == null ? null : {x: g.L + (n - s.length + k)*step, y: g.T + g.ih - (x[key]/10)*g.ih, v: x[key], wk: x.wk});
+    [['ladder','a','삶의 사다리'], ['rest','b','나머지 4문항 평균']].forEach(([key, cls, name]) => {
+      const p = pts(key); let seg = [];
+      const flush = () => { if(seg.length > 1) svg.appendChild(svgEl('polyline',{points: seg.map(q => q.x+','+q.y).join(' '), class:'ln '+cls})); seg = []; };
+      p.forEach(q => { if(!q){ flush(); return; } seg.push(q); }); flush();
+      p.forEach(q => { if(!q) return; const c = svgEl('circle',{cx:q.x, cy:q.y, r:4, class:'dot '+cls}); const tt = svgEl('title',{}); tt.textContent = q.wk+' · '+name+' '+(Math.round(q.v*10)/10); c.appendChild(tt); svg.appendChild(c); });
+    });
+    s.forEach((x,k) => { if(k % 2 === (s.length-1) % 2){ const t = svgEl('text',{x: g.L + (n - s.length + k)*step, y: g.H-6, class:'lbl', 'text-anchor':'middle'}); t.textContent = x.wk.slice(-3); svg.appendChild(t); } });
+  }
+  function renderTrend(now){
+    const box = document.getElementById('g-trend'); box.innerHTML = '';
+    box.appendChild(el('h2',{},['추세', el('span',{text:'끝난 주만 · 최근 12주'})]));
+    const weeks = M.sortedWeeks(state).slice(-12), s = M.checkinSeries(state).slice(-12);
+    if(!weeks.length && !s.length){ box.appendChild(el('p',{class:'empty', text:'첫 주가 끝나면 쌓이기 시작한다. 진행 중인 이번 주는 추세에 넣지 않는다(주초에 낮게 보이는 착시를 막는다).'})); return; }
+    if(weeks.length){
+      box.appendChild(el('p',{class:'clabel', text:'주간 실천율 · 매일·매주 항목 (점선은 기록 없는 주)'}));
+      const c1 = mkChart('최근 '+weeks.length+'주 실천율'); box.appendChild(c1);
+      barChart(c1, weeks.map(w => ({label: w.wk.slice(-3), v: w.rec && w.opp ? w.done/w.opp*100 : null, title: w.wk+(w.rec ? ' · '+w.done+'/'+w.opp+(w.opp ? ' · '+Math.round(w.done/w.opp*100)+'%' : '') : ' · 기록 없음')})), 100, v => Math.round(v)+'%', [0,50,100]);
+    }
+    if(s.length){
+      box.appendChild(el('p',{class:'clabel', text:'행복 체크(0~10)'}));
+      box.appendChild(el('div',{class:'legend'},[el('span',{},[el('i',{class:'sw-a'}), '삶의 사다리']), el('span',{},[el('i',{class:'sw-b'}), '나머지 4문항 평균'])]));
+      const c2 = mkChart('행복 체크 추세: 삶의 사다리와 나머지 4문항 평균'); box.appendChild(c2); lineChart(c2, s);
+      box.appendChild(el('p',{class:'hint', text:'두 선이 엇갈리면 뜻이 다르다. 사다리만 높으면 성취는 있으나 일상이 지친 것이고, 4문항만 높으면 일상은 괜찮으나 방향을 잃은 것이다.'}));
+    }
+    const det = el('details',{class:'tbl'},[el('summary',{text:'표로 보기'})]);
+    const tb = el('table',{}); tb.appendChild(el('tr',{},[el('th',{text:'주'}), el('th',{text:'실천'}), el('th',{text:'사다리'}), el('th',{text:'4문항'})]));
+    const byWk = {}; s.forEach(x => { byWk[x.wk] = x; });
+    Array.from(new Set(weeks.map(w => w.wk).concat(s.map(x => x.wk)))).sort().slice(-12).reverse().forEach(k => {
+      const w = state.evo.weeks[k], x = byWk[k];
+      tb.appendChild(el('tr',{},[el('td',{text:k}), el('td',{text: w ? (w.rec ? (w.opp ? Math.round(w.done/w.opp*100)+'% ('+w.done+'/'+w.opp+')' : '–') : '기록 없음') : '진행 중·없음'}), el('td',{text: x && x.ladder != null ? String(x.ladder) : '–'}), el('td',{text: x && x.rest != null ? x.rest.toFixed(1) : '–'})]));
+    });
+    det.appendChild(tb); box.appendChild(det);
+  }
+  // ---- 실험
+  function renderExp(now, dg){
+    const box = document.getElementById('g-exp'); box.innerHTML = '';
+    box.appendChild(el('h2',{},['실험', el('span',{text:'한 번에 하나'})]));
+    const v = M.expView(state, now);
+    if(!v){
+      box.appendChild(el('p',{class:'help-line', text:'바꾸고 싶은 행동 하나를 고르고, 신호를 붙이거나 작게 고친 뒤 '+M.TH.expWeeks+'주 지켜본다. 기준은 시작 전 기록 있는 '+M.TH.window+'주다. 결과는 참고용이고 인과가 아니다.'}));
+      if(dg.safety){ box.appendChild(el('p',{class:'lock', text:'안전 신호가 켜져 있어 새 실험은 잠겼다.'})); }
+      else {
+        const sel = el('select',{id:'exp-target', 'aria-label':'실험 대상 항목'}); sel.appendChild(el('option',{value:'', text:'대상 항목 고르기(매일·매주)'}));
+        M.eachAction(state, (a,t) => { if((a.freq === 'daily' || a.freq === 'weekly') && !M.paused(a, dayKey(now))) sel.appendChild(el('option',{value:a.id, text:a.text+' · '+state.themes[t].title})); });
+        const hypo = el('input',{type:'text', id:'exp-hypo', maxlength:'120', placeholder:'가설: 예) 저녁 먹고 바로 하면 주 4번 이상 한다', 'aria-label':'가설'});
+        const ev = el('input',{type:'text', id:'exp-event', maxlength:'120', placeholder:'이 기간의 큰 일정(선택): 명절·출장·성수기', 'aria-label':'큰 일정'});
+        box.appendChild(el('div',{class:'formcol'},[sel, hypo, ev]));
+        box.appendChild(el('p',{class:'hint', text:'시작하면 지금 구조를 실험 전 지점으로 저장한다. 대상 항목은 지우지 말고 문구·신호만 고친다. 시작 후 1주 안에 대상 항목을 고친 것은 개입으로, 그 밖의 구조 변경은 교란으로 기록한다.'}));
+        box.appendChild(gbtn('실험 시작', () => { const snap = M.snapshot(state, '실험 시작 전', clock()); const r = commit('실험 시작', d => M.expStart(d, clock(), {ids:[sel.value], hypo:hypo.value, event:ev.value, snap}), {snap:false}); if(r && r.ok === false && r.msg) toast(r.msg); }, 'primary'));
+      }
+    } else {
+      const names = v.x.ids.map(id => { const f = M.findAction(state, id); return f ? f.a.text : '(보관된 항목)'; }).join(', ');
+      box.appendChild(el('p',{class:'pbody', text:v.x.hypo}));
+      box.appendChild(el('p',{class:'hint', text:'대상: '+names+' · 시작 '+v.x.at.slice(0,10)+' · '+v.x.weeks+'주'+(v.x.event ? ' · 일정: '+v.x.event : '')}));
+      const tb = el('table',{class:'exptbl'}); tb.appendChild(el('tr',{},[el('th',{text:'구분'}), el('th',{text:'주'}), el('th',{text:'실행/기회'})]));
+      v.base.forEach(b => tb.appendChild(el('tr',{class:'base'},[el('td',{text:'기준선'}), el('td',{text:b.wk}), el('td',{text:b.d+'/'+b.o})])));
+      v.run.forEach(r => tb.appendChild(el('tr',{},[el('td',{text: r.n <= M.TH.expSkip ? r.n+'주차(제외)' : r.n+'주차'}), el('td',{text:r.wk}), el('td',{text: r.rec ? r.d+'/'+r.o : '기록 없음'})])));
+      box.appendChild(tb);
+      box.appendChild(el('p',{class:'verdict '+v.tone, text:v.verdict}));
+      if(v.regression) box.appendChild(el('p',{class:'hint', text:'시작 직전 주가 기준선에서 가장 낮았다. 아무것도 안 해도 오를 수 있다(평균으로의 회귀).'}));
+      if(v.mixed.length) box.appendChild(el('p',{class:'warn', text:'실험 중 다른 구조 변경 '+v.mixed.length+'건: 결과에 섞였을 수 있다.'}));
+      if(v.guard) box.appendChild(el('p',{class:'warn', text:'안전 신호가 켜졌다. 이 기간의 결과는 교란됐다.'}));
+      const row = el('div',{class:'dacts'});
+      if(v.over){
+        row.appendChild(gbtn('그대로 둔다', () => commit('실험 종료: 그대로', d => { M.expEnd(d, clock(), '그대로 둠', v); }, {snap:false}), 'primary'));
+        if(v.x.snap) row.appendChild(gbtn('실험 전 구조로 되돌리기', () => { if(!confirm('실험 전 구조로 되돌릴까? 체크·리뷰·행복 기록은 그대로 남는다.')) return; commit('실험 되돌리기', d => { M.restore(d, v.x.snap, clock()); M.expEnd(d, clock(), '되돌림', v); }); }));
+        if(!v.x.extended) row.appendChild(gbtn(M.TH.expExtend+'주 연장', () => commit('실험 연장', d => { M.expExtend(d, clock()); }, {snap:false})));
+      } else row.appendChild(gbtn('실험 중단', () => { if(!confirm('실험을 중단할까? 구조는 그대로 둔다.')) return; commit('실험 중단', d => { M.expEnd(d, clock(), '중단', v); }, {snap:false}); }));
+      box.appendChild(row);
+    }
+    if(state.evo.expDone.length){
+      const det = el('details',{class:'tbl'},[el('summary',{text:'지난 실험 '+state.evo.expDone.length+'개'})]);
+      const ul = el('ul',{class:'declist'});
+      state.evo.expDone.slice().reverse().forEach(x => ul.appendChild(el('li',{},[el('b',{text:x.decision+' '}), x.hypo, el('small',{text:' · '+x.at.slice(0,10)+' · '+(x.verdict || '').split(' — ')[0]})])));
+      det.appendChild(ul); box.appendChild(det);
+    }
+  }
+  // ---- AI 에게 개선 요청
+  function renderAsk(now){
+    const box = document.getElementById('g-ask'); box.innerHTML = '';
+    box.appendChild(el('h2',{},['AI에게 개선 요청', el('span',{text:'개인 기록'})]));
+    box.appendChild(el('p',{class:'help-line', text:'요청 파일에는 칸·항목·주별 집계·행복 점수·결정이 들어간다. Claude 에게 보내면 개선 사이클이 이 기록에 맞춘 개선안 파일을 만들어 채팅으로 돌려준다. 이 파일은 공개 저장소에 올리지 않는다.'}));
+    const q = M.quality(state, now);
+    box.appendChild(el('p',{class:'hint', text:'개선안 결정: 적용 '+q.apply+' · 나중에 '+q.hold+' · 거절 '+q.reject+(q.survivalDue ? ' · 적용 8주 뒤 살아 있는 비율 '+Math.round(q.survivalRate*100)+'% ('+q.survivalAlive+'/'+q.survivalDue+')' : '')}));
+    const opts = ui.askOpts;
+    const cb = (k, label) => { const id = 'ask-'+k; const c = el('input',{type:'checkbox', id, onchange:e => { opts[k] = e.target.checked; }}); if(opts[k]) c.checked = true; return el('label',{for:id, class:'pick'},[c, el('span',{text:label})]); };
+    box.appendChild(el('div',{class:'picklist'},[cb('notes','칸 메모 포함'), cb('reviews','주간 리뷰 문장 포함'), cb('checkinNotes','행복 체크 한 줄 메모 포함')]));
+    box.appendChild(el('div',{class:'row gap'},[
+      gbtn('요청 파일 받기', () => download('mandalart-request-'+dayKey(clock()).replace(/-/g,'')+'.json', JSON.stringify(M.buildRequest(state, clock(), opts), null, 2)), 'primary'),
+      gbtn('Claude에게 보낼 문장 복사', () => copyText(ASK_PROMPT, '문장을 복사했다. 요청 파일과 함께 Claude 에게 보낸다.')),
+    ]));
+    if(ui.copy){ const ta = el('textarea',{class:'copybox', readonly:'', 'aria-label':'복사할 내용'}); ta.value = ui.copy; box.appendChild(ta); setTimeout(() => { ta.focus(); ta.select(); }, 0); }
+  }
+  // ---- 변경 이력·되돌리기
+  function renderHistory(now){
+    const box = document.getElementById('g-hist'); box.innerHTML = '';
+    box.appendChild(el('h2',{},['변경 이력·되돌리기', el('span',{text:'구조만 되돌린다'})]));
+    box.appendChild(el('p',{class:'help-line', text:'되돌리기는 칸·항목·원칙·리듬 구조만 되돌린다. 체크·리뷰·행복 체크·결정 기록은 지우지 않는다. 되돌리기 지점은 최근 '+M.TH.snapsMax+'개를 둔다. 기기마다 따로 저장되니 가끔 JSON 백업을 받아 둔다.'}));
+    const snaps = readSnaps().slice().reverse();
+    if(snaps.length){
+      const ul = el('ul',{class:'snaps'});
+      snaps.forEach(sn => {
+        const same = sn.lin === state.evo.lin;
+        ul.appendChild(el('li',{},[el('span',{text:sn.at+' · '+sn.why+' 직전'}), same ? gbtn('이 지점으로', () => { if(!confirm(sn.at+' ('+sn.why+' 직전) 구조로 되돌릴까? 기록은 그대로 남는다.')) return; const r = commit('되돌리기', d => { M.restore(d, sn, clock()); }); if(r && r.ok !== false) toast('되돌렸다.'); }) : el('small',{text:'가져오기·초기화 이전 데이터'})]));
+      });
+      box.appendChild(ul);
+    } else box.appendChild(el('p',{class:'empty', text:'아직 되돌리기 지점이 없다. 구조를 바꾸면 그 직전 상태가 여기에 저장된다.'}));
+    const lg = (state.evo.log || []).slice(-15).reverse();
+    if(lg.length){
+      const det = el('details',{class:'tbl'},[el('summary',{text:'최근 변경 '+lg.length+'건'})]);
+      const ul = el('ul',{class:'declist'}); lg.forEach(l => ul.appendChild(el('li',{},[el('small',{text:l.at+' '}), l.what])));
+      det.appendChild(ul); box.appendChild(det);
+    }
+  }
+
   // ---------- 도구 ----------
-  document.getElementById('btn-export').onclick = () => {
-    const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-    const a = el('a',{href:URL.createObjectURL(blob), download:'mandalart-'+dayKey(new Date()).replace(/-/g,'')+'.json'});
-    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  };
+  document.getElementById('btn-export').onclick = () => download('mandalart-'+dayKey(clock()).replace(/-/g,'')+'.json', JSON.stringify(state,null,2));
   document.getElementById('file-import').addEventListener('change', e => {
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
     r.onload = () => {
-      const prev = state;
       try{
-        const d = JSON.parse(r.result);
-        if(!valid(d)) throw new Error('형식이 다르다');
-        if(!confirm('현재 데이터를 가져온 파일로 바꿀까? (되돌릴 수 없음)')) return;
-        closePanel();
-        state = migrate(d);
-        render(); save();
-      }catch(err){ state = prev; render(); alert('가져오기 실패: 이 페이지에서 내보낸 JSON 파일만 읽을 수 있다.'); }
-      finally{ e.target.value=''; }
+        let d; try{ d = JSON.parse(r.result); }catch(err){ alert('가져오기 실패: JSON 파일이 아니다.'); return; }
+        if(d && d.kind === 'mandalart-pack'){ alert('개선안 파일이다. 성장 탭의 "개선안 파일 가져오기"로 연다.'); return; }
+        if(d && d.kind === 'mandalart-request'){ alert('개선 요청 파일이다. Claude 에게 보내는 파일이라 여기로 가져오지 않는다.'); return; }
+        if(!valid(d)){ alert('가져오기 실패: 이 페이지에서 내보낸 JSON 백업만 읽을 수 있다.'); return; }
+        if(!confirm('현재 데이터를 가져온 파일로 바꿀까? 지금 구조는 되돌리기 지점으로 남지만, 체크 기록은 가져온 파일 것으로 바뀐다.')) return;
+        commit('백업 가져오기', dr => { const fresh = migrate(d); Object.keys(dr).forEach(k => delete dr[k]); Object.assign(dr, fresh); });
+      }finally{ e.target.value=''; }
     };
     r.readAsText(f);
   });
   document.getElementById('btn-print').onclick = () => window.print();
   document.getElementById('btn-reset').onclick = () => {
-    if(!confirm('모든 내용을 기본 템플릿(v2 개선안)으로 되돌릴까? 먼저 JSON 백업을 받아 두는 게 안전하다.')) return;
-    state = migrate(clone(TEMPLATE)); save(); ui.sel=null; closePanel(); render();
+    if(!confirm('모든 내용을 기본 템플릿으로 되돌릴까? 체크·리뷰·행복 기록도 처음부터 시작한다. 먼저 JSON 백업을 받아 두는 게 안전하다.')) return;
+    commit('템플릿으로 초기화', dr => { const fresh = migrate(clone(TEMPLATE)); Object.keys(dr).forEach(k => delete dr[k]); Object.assign(dr, fresh); });
   };
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => { ui.view=t.dataset.view; render(); });
   document.getElementById('mode-full').onclick = () => { ui.mode='full'; render(); };
@@ -1336,9 +2408,17 @@ KNOWLEDGE.practices = [
     try{ const d=JSON.parse(localStorage.getItem(KEY+'.pre3')); if(!valid(d)) throw 0; closePanel(); state=migrate(d); localStorage.removeItem(KEY+'.pre3'); save(); undo3.classList.add('hidden'); render(); }catch(e){ alert('되돌릴 백업을 읽지 못했다.'); }
   };
   document.getElementById('v3-skip').onclick = () => { ui.v3skip=true; renderGoal(); };
+  document.getElementById('rec-dl').onclick = () => download('mandalart-원본-'+dayKey(clock()).replace(/-/g,'')+'.json', recoveryRaw || '');
+  document.getElementById('rec-new').onclick = () => {
+    if(!confirm('읽지 못한 원본은 이 브라우저에 따로 보관하고 템플릿으로 새로 시작할까?')) return;
+    backupRaw(recoveryRaw); recoveryRaw = null; state = migrate(clone(TEMPLATE)); rev = readRev(); save(); render();
+  };
+  window.addEventListener('storage', e => { if(e.key === REVKEY && e.newValue !== String(rev)) reloadFromStorage('다른 탭에서 바뀐 내용을 불러왔다.'); });
+  if(recoveryRaw === null && M.freezeWeeks(state, clock())) save();
   render();
-  let shownDay = dayKey(new Date());
-  function dayCheck(){ const k = dayKey(new Date()); if(k!==shownDay){ shownDay=k; render(); } }
+  loadRemotePacks();
+  let shownDay = dayKey(clock());
+  function dayCheck(){ const k = dayKey(clock()); if(k!==shownDay){ shownDay=k; if(recoveryRaw === null && M.freezeWeeks(state, clock())) save(); render(); } }
   document.addEventListener('visibilitychange', dayCheck); window.addEventListener('focus', dayCheck); setInterval(dayCheck, 60000);
 })();
 </script>

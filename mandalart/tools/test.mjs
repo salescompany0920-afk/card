@@ -5,9 +5,20 @@ import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 
+import http from 'node:http';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const PAGE = 'file://' + path.resolve(here, '..', 'index.html') + '?test=1';
+const ROOT = path.resolve(here, '..', '..');
 const KEY = 'mandalart.v2';
+// 저장소를 로컬 http 로 띄운다(개선안 fetch 가 실제로 돈다). 개선안 응답은 테스트가 page.route 로 바꿔 끼운다.
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.js': 'text/javascript' };
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const f = path.resolve(ROOT, '.' + u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const PAGE = 'http://127.0.0.1:' + server.address().port + '/mandalart/index.html?test=1';
 
 async function loadPlaywright() {
   const candidates = [process.env.PLAYWRIGHT_MODULE, 'playwright', '/opt/node-tools/node_modules/playwright/index.mjs'].filter(Boolean);
@@ -38,15 +49,25 @@ function weekKey(d) {
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7));
 
-async function newPage(browser, { width = 1280, height = 900, scheme = 'light', state = null } = {}) {
+async function newPage(browser, { width = 1280, height = 900, scheme = 'light', state = null, now = null, packs = null, raw = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
+  if (now) await ctx.addInitScript(t => { window.__MDL_NOW = t; }, now);
+  // 기본은 '저장소 개선안 없음'(실제 packs/ 에 무엇이 있든 테스트가 흔들리지 않게)
+  await ctx.route('**/mandalart/packs/**', route => {
+    const name = route.request().url().split('/packs/')[1];
+    if (!packs) return route.fulfill({ status: 200, contentType: 'application/json', body: name.startsWith('index.json') ? '{"packs":[]}' : '{}' });
+    if (name.startsWith('index.json')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ packs: Object.keys(packs) }) });
+    const body = packs[name.split('?')[0]];
+    return body ? route.fulfill({ status: 200, contentType: 'application/json', body: typeof body === 'string' ? body : JSON.stringify(body) }) : route.fulfill({ status: 404, body: '' });
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  page.on('dialog', d => d.accept());
+  page.__msgs = [];
+  page.on('dialog', d => { page.__msgs.push(d.message()); d.accept().catch(() => {}); });
   await page.goto(PAGE);
-  if (state) { await page.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [KEY, state]); await page.reload(); }
+  if (state || raw !== null) { await page.evaluate(([k, s]) => localStorage.setItem(k, s), [KEY, raw !== null ? raw : JSON.stringify(state)]); await page.reload(); }
   await page.waitForTimeout(150);
   return { ctx, page, errors };
 }
@@ -200,8 +221,7 @@ suites.print = async browser => {
 };
 
 // ---- 실행 ----
-export { suites, check, newPage, stored, templateState, tmpFile, overflow, dayKey, monthKey, weekKey, addDays, mondayOf, KEY, PAGE };
-const extra = path.join(here, 'test-evo.mjs');
+const extra = path.join(here, 'test-grow.mjs');
 if (fs.existsSync(extra)) { const m = await import(extra); Object.assign(suites, m.default({ check, newPage, stored, templateState, tmpFile, overflow, dayKey, monthKey, weekKey, addDays, mondayOf, KEY })); }
 
 const browser = await chromium.launch();
@@ -211,6 +231,7 @@ for (const n of names) {
   catch (e) { check(`[${n}] 테스트 실행 중 예외`, false, String(e && e.stack || e).split('\n').slice(0, 4).join(' | ')); }
 }
 await browser.close();
+server.close();
 fs.rmSync(tmp, { recursive: true, force: true });
 const failed = results.filter(r => !r.ok);
 for (const r of failed) console.log('FAIL', r.name, r.detail ? '→ ' + r.detail : '');
