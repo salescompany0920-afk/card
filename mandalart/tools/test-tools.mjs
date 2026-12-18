@@ -81,6 +81,10 @@ function fixture() {
   check('사전 점검: 기준 브랜치에 mandalart/ 없으면 실패', f2.status === 1 && f2.stdout.includes('mandalart/ 가 없다'), f2.stdout);
   const f3 = tool('preflight.mjs', d, ['--base', 'main']);
   check('사전 점검: 깨끗하면 통과', f3.status === 0, f3.stdout);
+  git(d, 'checkout', '-q', '-b', 'side'); fs.writeFileSync(path.join(d, 'side.txt'), 's'); git(d, 'add', 'side.txt'); git(d, 'commit', '-qm', 'side');
+  const f4 = tool('preflight.mjs', d, ['--base', 'main']);
+  check('사전 점검: 메인에 없는 커밋 위에서는 실패', f4.status === 1 && f4.stdout.includes('없는 커밋'), f4.stdout);
+  git(d, 'checkout', '-q', 'main');
   fs.rmSync(d, { recursive: true, force: true });
 }
 // 저장 워크플로 스크립트가 구문상 온전한지(meta 리터럴 포함)

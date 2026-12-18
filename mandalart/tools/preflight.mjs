@@ -24,6 +24,10 @@ else {
   if (!has && !first) fails.push(BASE + ' 에 mandalart/ 가 없다. 작업 브랜치를 먼저 메인에 병합한다(첫 사이클이면 --first).');
   const unmerged = (tryGit('branch', '-r', '--no-merged', BASE, '--list', 'origin/cycle/*') || '').split('\n').map(s => s.trim()).filter(Boolean);
   if (unmerged.length) fails.push('병합되지 않은 사이클 브랜치가 있다(지난 사이클을 먼저 끝낸다): ' + unmerged.join(', '));
+  // 사이클은 메인에서 딴 브랜치에서 시작한다. 메인에 없는 커밋 위에서 돌면 다른 변경과 한 PR 에 섞인다
+  const ahead = +((tryGit('rev-list', '--count', BASE + '..HEAD') || '0').trim()) || 0;
+  if (ahead && !first) fails.push('현재 브랜치에 ' + BASE + ' 에 없는 커밋이 ' + ahead + '개 있다. 그 변경을 먼저 병합하거나, ' + BASE + ' 에서 새 브랜치를 딴다.');
+  else if (ahead) notes.push('첫 사이클: ' + BASE + ' 에 없는 커밋 ' + ahead + '개 위에서 돈다. 사이클 기록과 PR 본문에 적는다.');
 }
 const prs = (() => { try { return JSON.parse(execFileSync('gh', ['api', 'repos/{owner}/{repo}/pulls?state=open&per_page=50'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch (e) { return null; } })();
 if (prs === null) notes.push('열린 PR 은 확인하지 못했다(gh api 사용 불가). 사이클 PR 이 열려 있지 않은지 직접 본다.');

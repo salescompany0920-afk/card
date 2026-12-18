@@ -106,7 +106,7 @@ const assembled = await agent(`${RULES}
 ${summary}
 카나리아: ${trust ? '모든 검증자가 알려진 오류를 걸러냈다(검증 결과를 써도 된다).' : '검증자가 알려진 오류를 확인으로 판정했거나 판정이 빠졌다. 이번 사이클의 검증 결과로 아무것도 바꾸지 말고, backlog 와 사이클 기록에만 남긴다.'}
 할 일(SKILL.md 4·6·7절):
-1. '반영 대상'만 반영한다. 근거 정정은 해당 문서·노트·index.html 의 KNOWLEDGE.practices why/src/ev 를 고치고(보호 구역 금지), 옛 문자열을 mandalart/·research_notes/ 전체에서 찾아 처리한다. 사용자 칸 메모에 들어간 문장을 고쳐야 하면 같은 내용의 note-replace 제안을 pack 에 넣는다.
+1. '반영 대상'만 반영한다. verdict 가 '부분 확인'이면 검증자가 quote 로 인용한 내용(과 correction)만 사용자 화면(index.html·TEMPLATE 메모)과 pack 에 싣는다. 조사자만 확인한 숫자·조건은 노트·SYSTEM.md 에 '조사자 확인, 독립 검증 전'으로만 적고, 그 재검증을 backlog 새 항목으로 연다. pack 의 src 맨 앞에는 검증자가 확인한 url 을 둔다. 근거 정정은 해당 문서·노트·index.html 의 KNOWLEDGE.practices why/src/ev 를 고치고(보호 구역 금지), 옛 문자열을 mandalart/·research_notes/ 전체에서 찾아 처리한다. 사용자 칸 메모에 들어간 문장을 고쳐야 하면 같은 내용의 note-replace 제안을 pack 에 넣는다.
 2. 사용자에게 제안할 것이 있으면 저장소 pack 을 /home/user/card/mandalart/packs/${A.cycle}.json 에 만들고 packs/index.json 의 packs 맨 앞에 넣는다(최근 6개만 목록에 두고, 밀려난 pack 파일은 packs/archive/ 로 옮긴다). ${MODE === 'data' ? '개인 데이터에 근거한 제안은 personal:true pack 으로 ' + A.scratch + '/' + A.cycle + '-personal.json 에만 만들고 저장소에는 절대 넣지 않는다.' : '데이터 없는 사이클이라 개인 pack 은 만들지 않는다.'}
 3. backlog.json 을 갱신한다: 다룬 항목의 status(done/refuted/unreachable/open 유지)와 result, 정정이면 old 에 옛 문장 전체.
 4. node mandalart/tools/check.mjs 를 돌려 통과시킨다(브라우저 테스트가 안 되면 그렇다고 적는다).
@@ -117,7 +117,7 @@ phase('Review')
 const REVIEW = { type: 'object', properties: { ok: { type: 'boolean' }, issues: { type: 'array', items: { type: 'string' } }, checks: { type: 'string' } }, required: ['ok', 'issues'] }
 const reviewPrompt = `${RULES}
 너는 만다라트 개선 사이클 ${A.cycle} 의 독립 검수자다. 파일을 고치지 않는다. git diff(작업 트리 전체)와 새 파일을 읽고 SKILL.md 1~5절 규칙으로 검수한다:
-보호 구역을 건드렸나, 개인 기록·수치가 저장소에 들어갔나, pack 예산·형식·target.expect, 근거 강도 과장, 검증 판정과 반영의 일치(반박·접근 불가를 반영하지 않았나), 정정 전파(옛 문장이 남았나), 의료·세무 단서, backlog 갱신, 한국어 표현.
+보호 구역을 건드렸나, 개인 기록·수치가 저장소에 들어갔나, pack 예산·형식·target.expect, 근거 강도 과장, 검증 판정과 반영의 일치(반박·접근 불가를 반영하지 않았나, '부분 확인' 항목에서 검증자가 인용하지 않은 숫자가 화면·pack 에 실렸나, 조사자만 확인한 것을 [확인]·'확인 완료'로 적었나), 정정 전파(옛 문장이 남았나), 의료·세무 단서, backlog 갱신, 한국어 표현.
 node mandalart/tools/check.mjs 를 직접 돌려 결과를 checks 에 적는다. 문제가 있으면 issues 에 '파일:줄 — 문제 — 고칠 문장'으로 적고 ok=false.`
 let review = await agent(reviewPrompt, { label: 'review', phase: 'Review', schema: REVIEW, agentType: 'general-purpose' })
 if (review && !review.ok && review.issues.length) {
@@ -128,6 +128,6 @@ const blocked = !review || !review.ok
 if (blocked) log('검수를 통과하지 못했다 — 커밋·PR 금지. 지적을 사람이 확인한다.')
 const retro = await agent(`${RULES}
 만다라트 개선 사이클 ${A.cycle} 의 기록을 /home/user/card/mandalart/cycles/${A.cycle}.md 에 쓴다(SKILL.md 7절 양식). 사용자 개인 기록·수치는 쓰지 않는다(집계만).
-자료: 모드 ${MODE}${A.first ? '(첫 사이클)' : ''}, 고른 항목 ${JSON.stringify(items.map(i => i.id + ' ' + i.question))}, 검증 ${JSON.stringify(done.map(d => ({ id: d.item.id, verdict: d.verdict && d.verdict.verdict })))}, 카나리아 ${trust ? '통과' : '실패'}(카나리아 주장과 정답은 기록하지 않는다), 조립 요약: ${String(assembled).slice(0, 3000)}, 검수: ${JSON.stringify(review)}.
+자료: 모드 ${MODE}${A.first ? '(첫 사이클)' : ''}, 고른 항목 ${JSON.stringify(items.map(i => i.id + ' ' + i.question))}, 검증 ${JSON.stringify(done.map(d => ({ id: d.item.id, verdict: d.verdict && d.verdict.verdict })))}, 카나리아 ${trust ? '통과' : '실패'}(카나리아 주장과 정답은 기록하지 않는다), 조립 요약: ${String(assembled).slice(0, 12000)}${String(assembled).length > 12000 ? '(뒤가 잘렸다: 빠진 내용은 git diff 로 확인한다)' : ''}, 검수: ${JSON.stringify(review)}.
 회고 5줄은 숫자부터 쓰고, 지난 사이클 예측이 있으면 대조한다. 프로세스 제안이 있으면 4번 줄에 쓴다(보호 구역 변경은 제안만). 커밋하지 않는다. 쓴 파일 경로만 돌려준다.`, { label: 'retro', phase: 'Review', agentType: 'general-purpose' })
 return { cycle: A.cycle, mode: MODE, blocked, items: items.map(i => i.id), verdicts: done.map(d => ({ id: d.item.id, verdict: d.verdict && d.verdict.verdict, canary: d.canary && d.canary.verdict })), canaryTrusted: trust, used: usable.map(d => d.item.id), assembled, review, retro }
