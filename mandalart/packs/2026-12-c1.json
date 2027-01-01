@@ -1,0 +1,29 @@
+{
+  "kind": "mandalart-pack",
+  "schema": 1,
+  "id": "2026-12-c1",
+  "title": "노후·연금 메모의 세제 재확인 안내 정정",
+  "date": "2026-12-18",
+  "cycle": "2026-12-c1",
+  "items": [
+    {
+      "id": "n1",
+      "type": "note-replace",
+      "target": {
+        "t": 2,
+        "i": 3,
+        "expect": "노후·연금"
+      },
+      "find": "세제 한도는 2026 기준 국세청에서 재확인.",
+      "text": "세제 한도는 해마다 12월에 국세청·노란우산 공식 안내로 재확인하고 실행 전 세무사와 확인한다(소득 구간마다 공제 한도·공제율이 다르다).",
+      "why": "노란우산 납입한도 연 1,800만(조특령 §80조의3①)은 원문 확인. 소득공제 한도·연금계좌 공제율은 소득 구간마다 다르고 세법 개정으로 바뀔 수 있어 해마다 재확인한다",
+      "ev": "m",
+      "verify": "부분 확인",
+      "src": [
+        "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=128353",
+        "https://www.8899.or.kr/cmnsCnts/view?menuId=C080301000",
+        "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875"
+      ]
+    }
+  ]
+}
