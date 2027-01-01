@@ -408,6 +408,8 @@ bad('개인 수치 문구(약)', p => { p.items[1].why = '실행률 약 18%라�
   check('설계 정리: 객체가 아니면 null', M.cleanYearPlan('x') === null && M.cleanYearPlan([1]) === null && M.cleanYearPlan(null) === null);
   check('설계 정리: 날짜는 글자이고 실제 날짜여야 함', M.cleanYearPlan({ at: ['2027-01-02'] }).at === '' && M.cleanYearPlan({ at: '2027-99-99' }).at === '' && M.cleanYearPlan({ at: '2027-02-30' }).at === '' && M.cleanYearPlan({ at: '2028-02-29' }).at === '2028-02-29');
   check('설계 정리: 빈칸뿐인 줄은 빈 줄', M.cleanYearPlan({ at: '2027-01-01', word: '   ', first: ' \n ', tell: '  ' }).word === '' && M.cleanYearPlan({ at: '2027-01-01', first: ' \n ' }).first === '' && M.cleanYearPlan({ at: '2027-01-01', word: '  가 나  ' }).word === '가 나');
+  check('설계 정리: 길이에 맞춰 자른 끝의 빈칸도 남기지 않음', M.cleanLine('가'.repeat(29) + ' 나다', 30) === '가'.repeat(29) && M.cleanLine('  가 나  ', 30) === '가 나' && M.cleanLine(5, 30) === '');
+  check('빈 설계 판정: 글·집중 테마가 하나도 없으면 빈 것(빠질 날만 고른 것도 빈 것)', M.yearPlanEmpty(null) && M.yearPlanEmpty(M.cleanYearPlan({ at: '2027-01-01', skip: 2, word: '  ' })) && !M.yearPlanEmpty(M.cleanYearPlan({ at: '2027-01-01', focus: [3] })) && !M.yearPlanEmpty(M.cleanYearPlan({ at: '2027-01-01', back: { learn: 'x' } })) && !M.yearPlanEmpty(M.cleanYearPlan({ at: '2027-01-01', tell: 'x' })));
   const nm = M.cleanYearPlan({ at: '2027-01-01', focus: [0, 2], names: { 0: '건강', 2: 'n'.repeat(99), 5: '안 고른 테마', __proto__: { 1: 'x' } } });
   check('설계 정리: 테마 이름은 고른 테마 것만, 길이 제한', nm.names[0] === '건강' && nm.names[2].length === M.YEARP.nameMax && Object.keys(nm.names).join() === '0,2', nm.names);
   const okPlan = M.cleanYearPlan({ at: '2027-01-02', word: '문장', focus: [1], goals: { 1: 'g' }, names: { 1: '정신·배움' }, first: 'f' });
@@ -430,12 +432,12 @@ bad('개인 수치 문구(약)', p => { p.items[1].why = '실행률 약 18%라�
   check('지혜 순번: 같은 날 같은 값, 다음 날 다음 값, 범위 안', w1 === M.wisdomIndex(30, D('2027-01-01')) && (w2 - w1 + 30) % 30 === 1 && M.wisdomIndex(7, D('2027-03-03'), -100) >= 0 && M.wisdomIndex(7, D('2027-03-03'), -100) < 7 && M.wisdomIndex(0, D('2027-01-01')) === -1);
   // 요청 파일: 새해 설계의 글은 기본 제외
   const st2 = mkState([{ a: act('a', '걷기', 'daily', '2026-11-01') }], { since: '2026-11-02' });
-  st2.year = { '2027': M.cleanYearPlan({ at: '2027-01-01', word: '비밀 문장', back: { keep: '비밀 회고' }, focus: [0], goals: { 0: '비밀 목표' }, first: '비밀 행동', joy: '비밀 기쁨', tell: '홍길동친구' }) };
+  st2.year = { '2027': M.cleanYearPlan({ at: '2027-01-01', word: '비밀 문장', back: { keep: '비밀 회고' }, focus: [0], goals: { 0: '비밀 목표' }, names: { 0: '비밀 옛 이름' }, first: '비밀 행동', joy: '비밀 기쁨', tell: '홍길동친구' }) };
   freezeAll(st2, D('2027-01-04'));
   const req = JSON.stringify(M.buildRequest(st2, D('2027-01-04')));
   check('요청 파일 기본값에 새해 설계 글 없음(집중 테마만)', !req.includes('비밀') && JSON.parse(req).yearPlan.focus[0] === '테마0', req.slice(0, 160));
   const reqAll = JSON.stringify(M.buildRequest(st2, D('2027-01-04'), { reviews: true, notes: true, checkinNotes: true }));
-  check('리뷰 포함을 켜면 새해 설계 글 포함', reqAll.includes('비밀 목표') && reqAll.includes('비밀 기쁨'));
+  check('리뷰 포함을 켜면 새해 설계 글 포함(저장 때 테마 이름도 이때만)', reqAll.includes('비밀 목표') && reqAll.includes('비밀 기쁨') && reqAll.includes('비밀 옛 이름'));
   check('알릴 사람 이름은 어떤 옵션에서도 요청 파일에 없음', !reqAll.includes('홍길동친구') && !req.includes('홍길동친구'));
   const snap = M.snapshot(st2, 'x', D('2027-01-04'));
   check('스냅샷에 새해 설계 없음', !JSON.stringify(snap).includes('비밀'));

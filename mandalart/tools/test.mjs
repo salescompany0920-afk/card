@@ -233,6 +233,8 @@ suites.newyear = async browser => {
     check(`[newyear ${w}] 지금 하기 → 리뷰 탭의 설계 카드`, await page.isVisible('#year-card') && (await page.textContent('#year-card h2')).includes('2027 새해 설계'));
     check(`[newyear ${w}] 설계 화면 가로 넘침 없음`, await overflow(page) === 0, await overflow(page));
     check(`[newyear ${w}] 지금 하기 뒤 포커스가 설계 제목으로 가고 제목이 상단 막대에 가리지 않음`, await page.evaluate(() => { const h = document.querySelector('#year-card h2'), r = h.getBoundingClientRect(), top = document.elementFromPoint(r.left + 8, r.top + r.height / 2); return document.activeElement === h && !!top && (top === h || h.contains(top)); }));
+    await page.fill('#yr-keep', 'https://example.com/' + 'a'.repeat(40));
+    check(`[newyear ${w}] 빈칸 없는 긴 글을 넣어도 가로 넘침 없음`, await overflow(page) === 0, await overflow(page));
     check(`[newyear ${w}] 오류 없음`, errors.length === 0, errors);
     await ctx.close();
   }
@@ -288,6 +290,7 @@ suites.newyear = async browser => {
   await page.click('#yr-edit');
   check('[newyear] 고치기: 저장한 값이 채워짐', await page.inputValue('#yr-word') === '덜 하고, 끝까지 한다' && await page.locator('#year-card .chip.on').count() === 3 && await page.inputValue('#yr-skip') === '2' && await page.inputValue('#yr-tell') === '테스트친구');
   // 고치는 동안 다른 창이 저장하면: 알리고, 저장할 때 한 번 묻는다
+  await page.fill('#yr-joy', '쓰던 중');
   const p2 = await ctx.newPage(); await p2.goto(PAGE); await p2.waitForTimeout(150);
   await p2.click('.tab[data-view=review]'); await p2.click('#yr-edit'); await p2.fill('#yr-word', '둘째 창에서 고침'); await p2.click('#year-card >> text=새해 설계 저장'); await p2.waitForTimeout(100); await p2.close();
   await page.waitForTimeout(250);
@@ -303,6 +306,9 @@ suites.newyear = async browser => {
   check('[newyear] 초기화하면 설계 없음', (await stored(page)) === null && await page.isVisible('#yearbar'));
   await page.setInputFiles('#file-import', f); await page.waitForTimeout(250);
   check('[newyear] 백업을 가져오면 설계가 돌아옴', ((await stored(page)).year['2027'] || {}).first === '평일 아침 양치 뒤 스쿼트 10개');
+  await page.click('.tab[data-view=review]'); await page.click('#yr-edit');
+  check('[newyear] 가져온 설계를 고치면 가져온 내용이 채워짐(빈 폼이 아님)', await page.inputValue('#yr-first') === '평일 아침 양치 뒤 스쿼트 10개' && await page.inputValue('#yr-word') === (await stored(page)).year['2027'].word && await page.locator('#yr-moved').count() === 0, await page.inputValue('#yr-first'));
+  await page.click('#year-card >> text=취소');
   check('[newyear] 오류 없음', errors.length === 0, errors);
   await ctx.close();
 
@@ -333,6 +339,7 @@ suites.newyear = async browser => {
   check('[newyear] 연말까지 올해 설계를 고칠 수 있음', (await late.page.textContent('#year-card h2')).includes('2027 새해 설계') && await late.page.inputValue('#yr-word') === '다시');
   await late.page.click('#year-card >> text=취소');
   check('[newyear] 취소하면 다음 해 설계 화면으로', (await late.page.textContent('#year-card h2')).includes('2028 새해 설계'));
+  check('[newyear] 취소 뒤 포커스가 사라지지 않음(설계 제목으로)', await late.page.evaluate(() => document.activeElement === document.querySelector('#year-card h2')));
   await late.page.fill('#yr-word', '내년 문장'); await late.page.click('#year-card >> text=새해 설계 저장');
   check('[newyear] 다음 해 설계를 저장하면 1월 1일부터 보인다고 안내', (await late.page.textContent('#toast')).includes('1월 1일부터') && (await stored(late.page)).year['2028'].word === '내년 문장');
   await late.page.click('.tab[data-view=today]');
@@ -358,15 +365,71 @@ suites.newyear = async browser => {
   check('[newyear] 틀린 날짜·먼 날짜로는 영영 숨지 않음', await snooze('2026-12-26T08:00:00', 'zzzz') && await snooze('2026-12-26T08:00:00', '2099-01-01'));
   check('[newyear] 미루기는 만다라트 데이터를 건드리지 않음', (await stored(e.page)) === null);
   await e.ctx.close();
-  // 자정을 넘겨 화면이 다음 해로 바뀌어도 쓰던 내용은 이어서 쓸 수 있다
+  // 쓰는 중에 12월 15일이 돼도 쓰던 화면에 머문다. 안내 막대로 넘어가면 다음 해 폼이고, 쓰던 내용은 이어 쓸 수 있다
   const m = await newPage(browser, { now: '2026-12-14T23:50:00' });
   await m.page.click('.tab[data-view=review]');
   await m.page.fill('#yr-word', '자정 전에 쓰던 문장');
   await m.page.evaluate(() => { window.__MDL_NOW = '2026-12-15T00:01:00'; window.dispatchEvent(new Event('focus')); }); await m.page.waitForTimeout(150);
-  check('[newyear] 자정 뒤: 다음 해 화면 + 쓰던 설계를 이어 쓰는 단추', (await m.page.textContent('#year-card h2')).includes('2027 새해 설계') && await m.page.inputValue('#yr-word') === '' && await m.page.locator('#yr-resume-cur').count() === 1);
+  check('[newyear] 쓰는 중에 날짜가 넘어가도 쓰던 해의 화면에 머묾', (await m.page.textContent('#year-card h2')).includes('2026 새해 설계') && await m.page.inputValue('#yr-word') === '자정 전에 쓰던 문장', await m.page.textContent('#year-card h2'));
+  await m.page.click('.tab[data-view=today]'); await m.page.click('#year-go');
+  check('[newyear] 안내 막대의 지금 하기는 권하는 해의 폼으로 감', (await m.page.textContent('#year-card h2')).includes('2027 새해 설계') && await m.page.inputValue('#yr-word') === '' && await m.page.locator('#yr-resume-cur').count() === 1, await m.page.textContent('#year-card h2'));
   await m.page.click('#yr-resume-cur');
   check('[newyear] 이어서 쓰기: 쓰던 문장이 돌아옴', (await m.page.textContent('#year-card h2')).includes('2026 새해 설계') && await m.page.inputValue('#yr-word') === '자정 전에 쓰던 문장');
   await m.ctx.close();
+  // 올해 설계를 고치다 지금 하기로 넘어가면 다음 해에 저장된다(올해 설계를 덮어쓰지 않는다)
+  const s26 = await templateState(browser);
+  s26.year = { '2026': { at: '2026-01-03', word: '올해 문장', back: {}, focus: [0], goals: {}, first: 'f' } };
+  const yg = await newPage(browser, { state: s26, now: '2026-12-20T08:00:00' });
+  await yg.page.click('.tab[data-view=review]');
+  await yg.page.evaluate(() => { document.getElementById('yr-past').open = true; }); await yg.page.click('#yr-edit-cur');
+  await yg.page.click('.tab[data-view=today]'); await yg.page.click('#year-go');
+  check('[newyear] 올해 설계를 고치다 지금 하기를 누르면 다음 해 폼', (await yg.page.textContent('#year-card h2')).includes('2027 새해 설계'), await yg.page.textContent('#year-card h2'));
+  await yg.page.fill('#yr-word', '내년 문장'); await yg.page.click('#year-card >> text=새해 설계 저장');
+  const gy = (await stored(yg.page)).year;
+  check('[newyear] 다음 해에 저장되고 올해 설계는 그대로', gy['2027'].word === '내년 문장' && gy['2026'].word === '올해 문장' && yg.page.__msgs.length === 0, gy);
+  await yg.ctx.close();
+  // 12월 31일 자정: 고치던 올해 설계는 닫고, 치던 글이 새해 설계로 들어가지 않게 입력을 끊고 알린다
+  const ny = await newPage(browser, { state: s26, now: '2026-12-31T23:58:00' });
+  await ny.page.click('.tab[data-view=review]');
+  await ny.page.evaluate(() => { document.getElementById('yr-past').open = true; }); await ny.page.click('#yr-edit-cur');
+  await ny.page.fill('#yr-word', '자정 직전');
+  await ny.page.evaluate(() => { window.__MDL_NOW = '2027-01-01T00:01:00'; window.dispatchEvent(new Event('focus')); }); await ny.page.waitForTimeout(150);
+  check('[newyear] 해가 바뀌면 새해 폼으로 넘어가고 입력을 끊음', (await ny.page.textContent('#year-card h2')).includes('2027 새해 설계') && await ny.page.inputValue('#yr-word') === '' && await ny.page.evaluate(() => document.activeElement === document.querySelector('#year-card h2')) && (await ny.page.textContent('#toast')).includes('날짜가 바뀌어'), await ny.page.textContent('#toast'));
+  check('[newyear] 해가 바뀌어도 저장된 지난 설계는 그대로', (await stored(ny.page)).year['2026'].word === '올해 문장');
+  await ny.ctx.close();
+  // 두 창: 아직 손대지 않은 창은 다른 창의 초안을 따라가고, 쓰는 중인 창에는 한 번 알린다
+  const tw = await newPage(browser, { now: NOW });
+  const B = await tw.ctx.newPage(); await B.goto(PAGE); await B.waitForTimeout(150);
+  await tw.page.click('.tab[data-view=review]'); await tw.page.fill('#yr-word', 'A가 쓴 문장'); await B.waitForTimeout(250);
+  check('[newyear] 손대지 않은 창은 다른 창의 초안을 따라감', await B.inputValue('#yr-word') === 'A가 쓴 문장', await B.inputValue('#yr-word'));
+  await B.click('.tab[data-view=review]'); await B.fill('#yr-first', 'B가 더한 줄'); await tw.page.waitForTimeout(250);
+  const dr2 = await B.evaluate(k => JSON.parse(localStorage.getItem(k + '.yeardraft') || '{}'), KEY);
+  check('[newyear] 두 창에서 이어 써도 먼저 쓴 내용이 지워지지 않음', !!dr2['2027'] && dr2['2027'].plan.word === 'A가 쓴 문장' && dr2['2027'].plan.first === 'B가 더한 줄', dr2);
+  check('[newyear] 쓰는 중인 창에는 다른 창도 쓰고 있다고 알림', (await tw.page.textContent('#toast')).includes('다른 창에서도'), await tw.page.textContent('#toast'));
+  // 초기화하면 쓰다 만 설계도 지운다. 내용이 빈 초안은 없는 것으로 본다
+  await B.close();
+  await tw.page.evaluate(() => document.getElementById('btn-reset').click()); await tw.page.waitForTimeout(250);
+  check('[newyear] 초기화하면 쓰다 만 설계도 지움', await tw.page.evaluate(k => localStorage.getItem(k + '.yeardraft'), KEY) === null && await tw.page.inputValue('#yr-word') === '' && await tw.page.inputValue('#yr-first') === '');
+  await tw.ctx.close();
+  const ed = await newPage(browser, { now: '2026-12-20T08:00:00' });
+  await ed.page.evaluate(k => localStorage.setItem(k + '.yeardraft', JSON.stringify({ '2026': { plan: { word: '   ', back: { keep: '' }, focus: [], skip: 2 }, base: 'null' }, '2020': { plan: { word: '옛 초안' }, base: 'null' } })), KEY);
+  await ed.page.reload(); await ed.page.waitForTimeout(150); await ed.page.click('.tab[data-view=review]');
+  check('[newyear] 내용이 빈 초안은 이어 쓰기 안내를 띄우지 않음', await ed.page.locator('#yr-resume-cur').count() === 0);
+  await ed.page.fill('#yr-word', '새로 쓰는 문장');
+  check('[newyear] 쓰는 김에 지난 해의 초안은 치움', await ed.page.evaluate(k => Object.keys(JSON.parse(localStorage.getItem(k + '.yeardraft') || '{}')).join(), KEY) === '2027', await ed.page.evaluate(k => localStorage.getItem(k + '.yeardraft'), KEY));
+  await ed.page.fill('#yr-word', '');
+  check('[newyear] 다 지우면 초안도 지움', await ed.page.evaluate(k => localStorage.getItem(k + '.yeardraft'), KEY) === null);
+  await ed.ctx.close();
+  // 테마 이름이 길거나 끝에 빈칸이 있어도 "지금 자리" 안내가 잘못 뜨지 않고, 다음에 열 때 백업도 만들지 않는다
+  const sn = await templateState(browser);
+  sn.themes[0].title = '이름이 아주 긴 테마 '.repeat(4); sn.themes[1].title = '끝에 빈칸 ';
+  const nm = await newPage(browser, { state: sn, now: NOW });
+  await nm.page.click('.tab[data-view=review]');
+  await nm.page.click('#year-card .chip >> nth=0'); await nm.page.click('#year-card .chip >> nth=1'); await nm.page.fill('#yr-word', '이름 검사'); await nm.page.click('#year-card >> text=새해 설계 저장');
+  check('[newyear] 이름이 길거나 끝에 빈칸이 있어도 지금 자리 안내가 잘못 뜨지 않음', !(await nm.page.textContent('#year-card dl')).includes('지금 자리'), await nm.page.textContent('#year-card dl'));
+  await nm.page.reload(); await nm.page.waitForTimeout(150);
+  check('[newyear] 그런 이름으로 저장해도 다음에 열 때 백업을 만들지 않음', !(await nm.page.evaluate(k => Object.keys(localStorage).some(x => x.indexOf(k + '.bak-') === 0), KEY)) && nm.errors.length === 0, nm.errors);
+  await nm.ctx.close();
   // 복구 모드: 막대를 띄우지 않고, 저장하지 않고, 원본을 건드리지 않는다
   const RAWBAD = '{"themes": broken';
   const r = await newPage(browser, { raw: RAWBAD, now: NOW });
