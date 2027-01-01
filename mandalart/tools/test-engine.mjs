@@ -392,6 +392,72 @@ bad('개인 수치 문구(약)', p => { p.items[1].why = '실행률 약 18%라�
   check('결정 코드 형식', /^MDL1 2026-12-14 accept=- survive8w=-\(0\/0\) 결정없음$/.test(M.decisionCode(st, D('2026-12-14'))), M.decisionCode(st, D('2026-12-14')));
 }
 
+// 10b. 새해 설계·오늘의 지혜
+{
+  const st = mkState([], { since: '2026-12-01' });
+  M.migrateYear(st);
+  check('새해 설계 기본값은 빈 객체', st.year && Object.keys(st.year).length === 0);
+  check('설계 대상 해: 12/14 는 올해, 12/15 부터 다음 해', M.planYear(D('2026-12-14')) === 2026 && M.planYear(D('2026-12-15')) === 2027 && M.planYear(D('2027-01-01')) === 2027);
+  check('권하는 기간: 12/15~2월 말', M.yearNudge(st, D('2026-12-20')).show && M.yearNudge(st, D('2027-02-28')).show && !M.yearNudge(st, D('2027-03-01')).show && !M.yearNudge(st, D('2026-12-10')).show);
+  const dirty = { at: '2027-01-01', word: 'x'.repeat(100) + '\u0007', back: { keep: 'a', drop: 5, learn: ['x'] }, focus: [2, 2, 9, 'a', 0, 5, 7], goals: { 2: '매출', 0: '수면', 9: 'x' }, first: 'f', extra: 'drop me' };
+  const c = M.cleanYearPlan(dirty);
+  check('설계 정리: 길이·중복·범위·허용 밖 필드', c.word.length === M.YEARP.wordMax && JSON.stringify(c.focus) === '[2,0,5]' && c.goals[2] === '매출' && c.goals[0] === '수면' && c.goals[5] === '' && c.goals[9] === undefined && c.back.drop === '' && c.back.learn === '' && c.extra === undefined, JSON.stringify(c).slice(0, 200));
+  check('설계 정리: 빠질 날은 0~2, 그 밖은 기본값 1', c.skip === 1 && M.cleanYearPlan({ at: '2027-01-01', skip: 2 }).skip === 2 && M.cleanYearPlan({ at: '2027-01-01', skip: 0 }).skip === 0 && M.cleanYearPlan({ at: '2027-01-01', skip: 9 }).skip === 1 && M.cleanYearPlan({ at: '2027-01-01', skip: '2' }).skip === 1);
+  check('설계 정리: 좋은 점·알릴 사람 길이 제한', M.cleanYearPlan({ at: '2027-01-01', joy: 'j'.repeat(999), tell: 't'.repeat(999) }).joy.length === M.YEARP.lineMax && M.cleanYearPlan({ at: '2027-01-01', tell: 't'.repeat(999) }).tell.length === M.YEARP.nameMax);
+  check('설계 정리: 제어 문자 제거', M.cleanYearPlan({ at: '2027-01-01', word: 'a\u0007b\u0000c' }).word === 'abc');
+  check('설계 정리: 객체가 아니면 null', M.cleanYearPlan('x') === null && M.cleanYearPlan([1]) === null && M.cleanYearPlan(null) === null);
+  check('설계 정리: 날짜는 글자이고 실제 날짜여야 함', M.cleanYearPlan({ at: ['2027-01-02'] }).at === '' && M.cleanYearPlan({ at: '2027-99-99' }).at === '' && M.cleanYearPlan({ at: '2027-02-30' }).at === '' && M.cleanYearPlan({ at: '2028-02-29' }).at === '2028-02-29');
+  check('설계 정리: 빈칸뿐인 줄은 빈 줄', M.cleanYearPlan({ at: '2027-01-01', word: '   ', first: ' \n ', tell: '  ' }).word === '' && M.cleanYearPlan({ at: '2027-01-01', first: ' \n ' }).first === '' && M.cleanYearPlan({ at: '2027-01-01', word: '  가 나  ' }).word === '가 나');
+  const nm = M.cleanYearPlan({ at: '2027-01-01', focus: [0, 2], names: { 0: '건강', 2: 'n'.repeat(99), 5: '안 고른 테마', __proto__: { 1: 'x' } } });
+  check('설계 정리: 테마 이름은 고른 테마 것만, 길이 제한', nm.names[0] === '건강' && nm.names[2].length === M.YEARP.nameMax && Object.keys(nm.names).join() === '0,2', nm.names);
+  const okPlan = M.cleanYearPlan({ at: '2027-01-02', word: '문장', focus: [1], goals: { 1: 'g' }, names: { 1: '정신·배움' }, first: 'f' });
+  const lossOf = y => M.yearLoss(y, M.migrateYear({ year: JSON.parse(JSON.stringify(y)) }).year);
+  check('읽기 손실 없음: 저장한 그대로·항목이 모자란 옛 기록·설계 없음', !lossOf({ '2027': okPlan }) && !lossOf({ '2027': { at: '2027-01-02', word: '옛 기록' } }) && !M.yearLoss(undefined, {}) && !lossOf({}));
+  check('읽기 손실 있음: 모르는 해·모르는 항목·틀린 형식', lossOf({ '2026-H2': okPlan }) && lossOf({ '2027': Object.assign({ future: 'x' }, okPlan) }) && lossOf({ '2027': Object.assign({}, okPlan, { focus: ['1'] }) }) && lossOf({ '2027': 'broken' }) && M.yearLoss([1], {}));
+  st.year = { '2027': dirty, 'abcd': dirty, '20270': dirty, '2026': 'x', '2025': { at: 'bad' } };
+  M.migrateYear(st);
+  check('마이그레이션: 해 키만 남기고 깨진 값은 버림', JSON.stringify(Object.keys(st.year).sort()) === '["2025","2027"]' && st.year['2025'].at === '', Object.keys(st.year));
+  check('저장 날짜가 없는 설계는 없는 것으로', M.yearPlan(st, 2025) === null && M.yearPlan(st, 2027).focus.length === 3 && M.yearPlan(st, 'toString') === null);
+  check('설계가 있으면 더 권하지 않음', !M.yearNudge(st, D('2027-01-05')).show && M.yearNudge(st, D('2027-12-20')).show);
+  const idem = JSON.stringify(st.year); M.migrateYear(st);
+  check('마이그레이션 멱등(새해 설계)', JSON.stringify(st.year) === idem);
+  st.year = 'garbage'; M.migrateYear(st); check('year 가 객체가 아니면 빈 객체', JSON.stringify(st.year) === '{}');
+  const poison = JSON.parse('{"__proto__":{"polluted":1},"2027":{"at":"2027-01-01","word":"w","goals":{"__proto__":{"x":1}},"focus":[1]}}');
+  const st3 = mkState([], {}); st3.year = poison; M.migrateYear(st3);
+  check('__proto__ 키로 오염되지 않음(새해 설계)', ({}).polluted === undefined && st3.year['2027'].goals[1] === '' && Object.keys(st3.year).join() === '2027');
+  check('다시 시작하는 날: 매달 1일', M.restartInfo(D('2027-02-01')).today && !M.restartInfo(D('2027-01-31')).today && M.restartInfo(D('2027-01-31')).next === '2027-02-01' && M.restartInfo(D('2027-12-15')).next === '2028-01-01' && M.restartInfo(D('2027-01-01')).inDays === 31);
+  const w1 = M.wisdomIndex(30, D('2027-01-01')), w2 = M.wisdomIndex(30, D('2027-01-02'));
+  check('지혜 순번: 같은 날 같은 값, 다음 날 다음 값, 범위 안', w1 === M.wisdomIndex(30, D('2027-01-01')) && (w2 - w1 + 30) % 30 === 1 && M.wisdomIndex(7, D('2027-03-03'), -100) >= 0 && M.wisdomIndex(7, D('2027-03-03'), -100) < 7 && M.wisdomIndex(0, D('2027-01-01')) === -1);
+  // 요청 파일: 새해 설계의 글은 기본 제외
+  const st2 = mkState([{ a: act('a', '걷기', 'daily', '2026-11-01') }], { since: '2026-11-02' });
+  st2.year = { '2027': M.cleanYearPlan({ at: '2027-01-01', word: '비밀 문장', back: { keep: '비밀 회고' }, focus: [0], goals: { 0: '비밀 목표' }, first: '비밀 행동', joy: '비밀 기쁨', tell: '홍길동친구' }) };
+  freezeAll(st2, D('2027-01-04'));
+  const req = JSON.stringify(M.buildRequest(st2, D('2027-01-04')));
+  check('요청 파일 기본값에 새해 설계 글 없음(집중 테마만)', !req.includes('비밀') && JSON.parse(req).yearPlan.focus[0] === '테마0', req.slice(0, 160));
+  const reqAll = JSON.stringify(M.buildRequest(st2, D('2027-01-04'), { reviews: true, notes: true, checkinNotes: true }));
+  check('리뷰 포함을 켜면 새해 설계 글 포함', reqAll.includes('비밀 목표') && reqAll.includes('비밀 기쁨'));
+  check('알릴 사람 이름은 어떤 옵션에서도 요청 파일에 없음', !reqAll.includes('홍길동친구') && !req.includes('홍길동친구'));
+  const snap = M.snapshot(st2, 'x', D('2027-01-04'));
+  check('스냅샷에 새해 설계 없음', !JSON.stringify(snap).includes('비밀'));
+  M.restore(st2, snap, D('2027-01-05'));
+  check('되돌려도 새해 설계는 남음', st2.year['2027'].word === '비밀 문장');
+  // 돌아온 날 · 지난달 기록
+  const a1 = act('d1', '걷기', 'daily', '2026-11-01'), a2 = act('w1', '근력', 'weekly', '2026-11-01');
+  const st4 = mkState([{ a: a1 }, { a: a2 }], { since: '2026-11-02' });
+  ['2026-12-28', '2026-12-29', '2027-01-03'].forEach(k => { a1.done[k] = true; }); a2.done['2026-W53'] = true; a2.done['2026-12-30'] = true;   // 매주 항목에 날짜 모양 키가 있어도 세지 않는다
+  check('돌아온 날: 4일 쉬고 돌아옴', M.comeback(st4, D('2027-01-03')) === 4, M.comeback(st4, D('2027-01-03')));
+  check('돌아온 날: 오늘 체크가 없으면 아님', M.comeback(st4, D('2027-01-04')) === 0);
+  a1.done['2027-01-04'] = true;
+  check('돌아온 날: 어제도 했으면 아님', M.comeback(st4, D('2027-01-04')) === 0);
+  a1.done['2027-03-01'] = true;
+  check('돌아온 날: 30일 넘게 쉬었으면 새 시작으로 본다', M.comeback(st4, D('2027-03-01')) === 0);
+  const st5 = mkState([{ a: act('d2', '첫날', 'daily', '2027-01-01') }], {}); st5.themes[0].cells[0].actions[0].done['2027-01-01'] = true;
+  check('돌아온 날: 첫날은 아님', M.comeback(st5, D('2027-01-01')) === 0);
+  check('지난달 체크한 날 수(매일 항목만)', M.lastMonthDays(st4, D('2027-01-01')) === 2 && M.lastMonthDays(st4, D('2027-02-01')) === 2 && M.lastMonthDays(st4, D('2027-03-01')) === 0, [M.lastMonthDays(st4, D('2027-01-01')), M.lastMonthDays(st4, D('2027-02-01'))]);
+  M.archiveAction(st4, 0, 0, 0, '테스트', D('2027-03-02'));
+  check('보관한 항목의 기록도 센다', M.lastMonthDays(st4, D('2027-01-15')) === 2);
+}
+
 // 11. 페이지 고정값: 행복 체크 문항 키·순서 동결, 근거 제안은 끝에만 추가
 {
   const html = fs.readFileSync(PAGE_PATH, 'utf8');
@@ -406,6 +472,27 @@ bad('개인 수치 문구(약)', p => { p.items[1].why = '실행률 약 18%라�
   const lock = fs.existsSync(lockPath) ? JSON.parse(fs.readFileSync(lockPath, 'utf8')) : [];
   const prefixOk = lock.length === themes.length && lock.every((arr, t) => arr.every((txt, k) => themes[t][k] === txt));
   check('근거 제안은 끝에만 추가(기존 순서·문구 고정)', prefixOk, { lockCounts: lock.map(a => a.length), now: themes.map(a => a.length) });
+}
+
+// 12. 오늘의 지혜·새해 설계 근거: 출처가 있는 것만, 모양 고정
+{
+  const html = fs.readFileSync(PAGE_PATH, 'utf8');
+  const grab = (re) => { const m = re.exec(html); if (!m) return null; try { return new Function('return ' + m[1])(); } catch (e) { return null; } };
+  const wisdom = grab(/KNOWLEDGE\.wisdom\s*=\s*(\[[\s\S]*?\n\]);/);
+  const ny = grab(/KNOWLEDGE\.newyear\s*=\s*(\{[\s\S]*?\n\});/);
+  const str = (x, max) => typeof x === 'string' && x.trim().length > 0 && x.length <= max;
+  check('지혜 구절을 읽을 수 있고 20개 이상', Array.isArray(wisdom) && wisdom.length >= 20, wisdom && wisdom.length);
+  const badW = (wisdom || []).filter(w => !(str(w.who, 30) && str(w.work, 40) && str(w.ko, 170) && str(w.do, 130) && M.isHttps(w.src) && (w.loc === undefined || str(w.loc, 40)) && (w.scene === undefined || str(w.scene, 20))));
+  check('지혜 구절마다 사람·책·뜻풀이·해 볼 일·https 출처', badW.length === 0, badW.map(w => w.ko).slice(0, 3));
+  check('지혜 구절 중복 없음', new Set((wisdom || []).map(w => w.ko)).size === (wisdom || []).length);
+  check('지혜 구절에 연락처·주민번호 꼴 없음', !(wisdom || []).some(w => /\d{2,3}-\d{3,4}-\d{4}|\d{6}-\d{7}/.test(JSON.stringify(w))));
+  check('새해 설계 안내 문구가 있다', !!ny && str(ny.lead, 200) && ['back', 'word', 'focus', 'first', 'skip'].every(k => str(ny.steps[k], 200)) && str(ny.restart, 200) && str(ny.comeback, 120));
+  const srcOk = x => Array.isArray(x) ? (x.length >= 1 && x.length <= 3 && x.every(M.isHttps)) : M.isHttps(x);
+  const badE = ((ny && ny.evidence) || []).filter(e => !(str(e.text, 260) && ['s', 'm', 'w'].includes(e.ev) && srcOk(e.src)));
+  check('새해 설계 근거마다 문장·근거 등급·https 출처', !!ny && Array.isArray(ny.evidence) && ny.evidence.length >= 3 && badE.length === 0, badE.map(e => e.text).slice(0, 3));
+  const why = grab(/KNOWLEDGE\.wisdomWhy\s*=\s*(\[[\s\S]*?\n\]);/);
+  check('하루 한 구절의 근거마다 문장·근거 등급·https 출처', Array.isArray(why) && why.length >= 1 && why.every(e => str(e.text, 260) && ['s', 'm', 'w'].includes(e.ev) && srcOk(e.src)), why && why.map(e => e.text.length));
+  check('지혜 구절은 한 사람에 치우치지 않음(한 사람 5개 이하)', Object.values((wisdom || []).reduce((m, w) => { m[w.who] = (m[w.who] || 0) + 1; return m; }, {})).every(n => n <= 5), (wisdom || []).map(w => w.who).sort().join());
 }
 
 const failed = results.filter(r => !r.ok);

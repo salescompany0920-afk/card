@@ -1,0 +1,66 @@
+{
+  "kind": "mandalart-pack",
+  "schema": 1,
+  "id": "2027-01-newyear",
+  "title": "2027 새해 근거 갱신: 검진·걸음·if-then·집중·빛",
+  "date": "2027-01-01",
+  "cycle": "2027-01-newyear",
+  "items": [
+    {
+      "id": "n1",
+      "type": "note-append",
+      "target": { "t": 0, "i": 4, "expect": "정기 검진" },
+      "text": "2027-01 근거 갱신: 추가 채혈에서 비타민D는 증상·위험 요인이 있을 때만 넣는다. Lp(a)는 평생 한 번 잰다. 실행 전 의료진 확인.",
+      "why": "미국내분비학회 2024 지침: 건강한 성인의 비타민D 정기 검사를 권하지 않음. ACC/AHA 2026 지침: Lp(a)는 성인기에 최소 1회 측정(보도자료 기준)",
+      "ev": "s",
+      "verify": "원문 확인",
+      "src": [
+        "https://www.endocrine.org/clinical-practice-guidelines/Vitamin-D-for-Prevention-of-Disease",
+        "https://www.acc.org/About-ACC/Press-Releases/2026/03/13/18/01/ACCAHA-Issue-Updated-Guideline-For-Managing-Lipids-Cholesterol"
+      ]
+    },
+    {
+      "id": "n2",
+      "type": "note-append",
+      "target": { "t": 0, "i": 2, "expect": "운동" },
+      "text": "2027-01 근거 갱신: 걸음은 하루 7,000보를 하한으로 잡는다(1만 보는 덤). 평일에 못 하면 주말 1~2일에 몰아서 주 150분을 채워도 된다.",
+      "why": "메타분석: 2,000보 대비 7,000보에서 전체 사망 HR 0.53(Ding 2025). 93,409명 추적: 주 150분을 1~2일에 몰아 한 군 HR 0.68(Liao 2025). 둘 다 관찰 연구",
+      "ev": "m",
+      "verify": "원문 확인",
+      "src": [
+        "https://pubmed.ncbi.nlm.nih.gov/40713949/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12132846/"
+      ]
+    },
+    {
+      "id": "n3",
+      "type": "note-append",
+      "target": { "t": 1, "i": 6, "expect": "달리고 싶을 때 루틴" },
+      "text": "if-then 한 줄은 \"만약 ~하면 ~한다\" 꼴로 쓰고 한 번 되뇐다. 효과 크기는 d=0.27~0.66이다(예전에 적은 0.65는 이 범위의 위쪽 끝).",
+      "why": "642개 검증 메타분석: 실행 의도 d=0.27~0.66, if-then 형식·높은 동기·되뇌기일 때 더 큼(Sheeran 2024)",
+      "ev": "s",
+      "verify": "원문 확인",
+      "src": ["https://doi.org/10.1080/10463283.2024.2334563"]
+    },
+    {
+      "id": "n4",
+      "type": "note-append",
+      "target": { "t": 7, "i": 5, "expect": "딥워크 몰입" },
+      "text": "2027-01 근거 갱신: 폰을 치우는 것보다 폰의 인터넷을 끊는 쪽에 무작위 시험 근거가 있다. 집중 블록에는 모바일 데이터·와이파이를 끈다.",
+      "why": "한 달 무작위 대조 시험: 폰의 모바일 인터넷을 2주 막자 지속 주의력·정신건강·주관적 안녕이 좋아짐(Castelo 2025 PNAS Nexus)",
+      "ev": "m",
+      "verify": "원문 확인",
+      "src": ["https://pubmed.ncbi.nlm.nih.gov/39967678/"]
+    },
+    {
+      "id": "n5",
+      "type": "note-append",
+      "target": { "t": 0, "i": 0, "expect": "수면" },
+      "text": "2027-01 근거 갱신: 낮에는 밖에서 빛을 쬐고, 자는 동안 침실은 어둡게 한다(조명·화면 끄기).",
+      "why": "UK Biobank 88,905명 8년 추적: 밤 빛 노출 상위 10%는 전체 사망 aHR 1.21~1.34, 낮 빛 상위 10%는 0.66~0.83(Windred 2024 PNAS, 관찰 연구)",
+      "ev": "m",
+      "verify": "원문 확인",
+      "src": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC11513964/"]
+    }
+  ]
+}
